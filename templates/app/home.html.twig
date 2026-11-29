@@ -1,0 +1,335 @@
+{% extends 'app/layout.html.twig' %}
+{% from 'app/_macros_presupuestos.html.twig' import barra as barra_presupuesto %}
+
+{% block app_title %}FINANCE${% endblock %}
+{% block app_heading %}{% endblock %}
+{% block app_subtitle %}{% endblock %}
+
+{% block app_content %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h5 class="section-title mb-1">Balance {{ summary.periodoLabel }}</h5>
+            <span class="section-subtitle">Elegí el período para ver ingresos, gastos y resultado</span>
+        </div>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Período del resumen">
+            <a href="{{ path('app_home', {periodo: 'dia'}) }}" class="btn btn-outline-light border-secondary text-white-50 period-tab {{ summary.periodo == 'dia' ? 'active' : '' }}">Hoy</a>
+            <a href="{{ path('app_home', {periodo: 'mes'}) }}" class="btn btn-outline-light border-secondary text-white-50 period-tab {{ summary.periodo == 'mes' ? 'active' : '' }}">Mes</a>
+            <a href="{{ path('app_home', {periodo: 'anio'}) }}" class="btn btn-outline-light border-secondary text-white-50 period-tab {{ summary.periodo == 'anio' ? 'active' : '' }}">Año</a>
+            <a href="{{ path('app_home', {periodo: 'todo'}) }}" class="btn btn-outline-light border-secondary text-white-50 period-tab {{ summary.periodo == 'todo' ? 'active' : '' }}">Todo</a>
+        </div>
+    </div>
+
+    {% if summary.notificacionesSinLeer > 0 %}
+        <a href="{{ path('app_notifications') }}" class="notification-strip text-decoration-none text-white mb-4">
+            <span class="icon-tile flex-shrink-0 me-3">
+                <i class="bi bi-bell-fill" aria-hidden="true"></i>
+            </span>
+            <span class="flex-grow-1">
+                <strong class="d-block" data-notification-strip>Tenés {{ summary.notificacionesSinLeer }} aviso{{ summary.notificacionesSinLeer == 1 ? '' : 's' }} sin leer</strong>
+                <small class="text-white-50">Revisá contactos, límites y objetivos desde el centro de notificaciones.</small>
+            </span>
+            <i class="bi bi-arrow-right align-self-center ms-2" aria-hidden="true"></i>
+        </a>
+    {% endif %}
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="glass-card-panel p-4 h-100">
+                <div class="stat-label">Balance {{ summary.periodoLabel }}</div>
+                <div class="stat-value text-gold-metallic mt-2" data-home-stat="balance">$ {{ summary.balance|money }}</div>
+                <div class="text-white-50 mt-2" style="font-size: 0.75rem;">
+                    {% if summary.periodo == 'todo' %}
+                        <i class="bi bi-info-circle me-1"></i> Ingresos menos egresos registrados
+                    {% else %}
+                        <i class="bi bi-clock-history me-1"></i> <span data-home-historic>Acumulado histórico: $ {{ summary.historicoBalance|money }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-md-4">
+            <div class="glass-card-panel p-4 h-100">
+                <div class="stat-label">Ingresos {{ summary.periodoLabel }}</div>
+                <div class="stat-value text-success mt-2" data-home-stat="ingresos">+ $ {{ summary.ingresos|money }}</div>
+                <div class="text-white-50 mt-2" style="font-size: 0.75rem;">Cobros y entradas de dinero</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-md-4">
+            <div class="glass-card-panel p-4 h-100">
+                <div class="stat-label">Gastos {{ summary.periodoLabel }}</div>
+                <div class="stat-value text-danger mt-2" data-home-stat="gastos">- $ {{ summary.gastos|money }}</div>
+                <div class="text-white-50 mt-2" style="font-size: 0.75rem;">Gastos y salidas de dinero</div>
+            </div>
+        </div>
+    </div>
+
+    {% include 'app/_graficos_financieros.html.twig' with {'graficos': graficos} %}
+
+    <div class="row g-4 mb-4" data-home-planning>
+        <div class="col-12 col-xl-6">
+            <div class="glass-card-panel p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h6 class="section-title mb-1">Presupuestos por categoría</h6>
+                        <span class="section-subtitle">Tus topes activos y el consumo del período</span>
+                    </div>
+                    <a href="{{ path('app_limits') }}" class="btn btn-sm btn-outline-light border-secondary text-white-50 flex-shrink-0">
+                        Ver presupuestos
+                    </a>
+                </div>
+
+                {% if summary.limites is empty %}
+                    <div class="text-center py-3">
+                        <i class="bi bi-shield-check fs-2 text-white-50" aria-hidden="true"></i>
+                        <p class="text-white-50 mt-2 mb-3" style="font-size: 0.85rem;">Todavía no definiste límites de gasto.</p>
+                        <a href="{{ path('app_limit_new') }}" class="btn btn-sm btn-liquid-gold">Crear un límite</a>
+                    </div>
+                {% else %}
+                    <div class="d-flex flex-column gap-3">
+                        {% for item in summary.limites|slice(0, 3) %}
+                            {% set excedido = item.porcentaje >= 100 %}
+                            <div data-limit-id="{{ item.entity.id }}">
+                                <div class="d-flex justify-content-between align-items-center gap-2 small mb-1">
+                                    <span class="text-white text-truncate">{{ item.entity.nombre }}</span>
+                                    <span class="{{ excedido ? 'text-danger' : 'text-white-50' }} flex-shrink-0" data-limit-percent>{{ item.porcentaje }}%</span>
+                                </div>
+                                {{ barra_presupuesto(item.porcentaje) }}
+                                <small class="text-white-50 d-block mt-1" style="font-size: 0.72rem;" data-limit-spent>
+                                    $ {{ item.gastado|money }} de $ {{ item.entity.montoLimite|money }}
+                                </small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-6">
+            <div class="glass-card-panel p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h6 class="section-title mb-1">Metas de ahorro</h6>
+                        <span class="section-subtitle">Cuánto llevás y cuánto falta para cada meta</span>
+                    </div>
+                    <a href="{{ path('app_goals') }}" class="btn btn-sm btn-outline-light border-secondary text-white-50 flex-shrink-0">
+                        Ver objetivos
+                    </a>
+                </div>
+
+                {% if summary.objetivos is empty %}
+                    <div class="text-center py-3">
+                        <i class="bi bi-piggy-bank fs-2 text-white-50" aria-hidden="true"></i>
+                        <p class="text-white-50 mt-2 mb-3" style="font-size: 0.85rem;">Todavía no creaste objetivos de ahorro.</p>
+                        <a href="{{ path('app_goal_new') }}" class="btn btn-sm btn-liquid-gold">Crear un objetivo</a>
+                    </div>
+                {% else %}
+                    <div class="d-flex flex-column gap-3">
+                        {% for goal in summary.objetivos|slice(0, 3) %}
+                            <div data-goal-id="{{ goal.id }}">
+                                <div class="d-flex justify-content-between align-items-center gap-2 small mb-1">
+                                    <span class="text-white text-truncate">{{ goal.nombre }}</span>
+                                    <span class="{{ goal.completada ? 'text-success' : 'text-white-50' }} flex-shrink-0" data-goal-percent>{{ goal.progreso }}%</span>
+                                </div>
+                                <div class="progress" style="height: 6px; background: rgba(255,255,255,0.08);">
+                                    <div
+                                        class="progress-bar"
+                                        role="progressbar"
+                                        data-goal-progress
+                                        style="width: {{ min(100, goal.progreso) }}%; background: linear-gradient(90deg,#d4af37,#10b981);"
+                                        aria-valuenow="{{ goal.progreso }}"
+                                        aria-valuemin="0"
+                                        aria-valuemax="100"
+                                    ></div>
+                                </div>
+                                <small class="text-white-50 d-block mt-1" style="font-size: 0.72rem;" data-goal-amount>
+                                    $ {{ goal.montoActual|money }} de $ {{ goal.montoObjetivo|money }}
+                                </small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-xl-8">
+            <div class="glass-card-panel p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h6 class="section-title mb-1">Cuentas y billeteras</h6>
+                        <span class="section-subtitle">Saldo calculado a partir de cada movimiento</span>
+                    </div>
+                    <a href="{{ path('app_accounts') }}" class="btn btn-sm btn-outline-light border-secondary text-white-50">
+                        Ver cuentas <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+
+                {% if summary.cuentas is empty %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-wallet2 fs-1 text-white-50"></i>
+                        <p class="text-white-50 mt-2 mb-3">Todavía no cargaste ninguna cuenta.</p>
+                        <a href="{{ path('app_account_new') }}" class="btn btn-liquid-gold btn-sm">Crear mi primera cuenta</a>
+                    </div>
+                {% else %}
+                    <div class="row g-3">
+                        {% for item in summary.cuentas %}
+                            <div class="col-12 col-md-6">
+                                <div
+                                    class="home-account-card d-flex flex-wrap align-items-center gap-3 p-3 rounded-3"
+                                    style="background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.08);"
+                                >
+                                    <span class="icon-tile">
+                                        <i class="bi bi-{{ item.entity.tipo == 'banco' ? 'bank' : (item.entity.tipo == 'efectivo' ? 'cash' : 'phone') }}"></i>
+                                    </span>
+                                    <div class="flex-grow-1 min-width-0">
+                                        <div class="fw-semibold text-white text-truncate">{{ item.entity.nombre }}</div>
+                                        <small class="text-white-50">
+                                            {{ item.entity.tipo|capitalize }} · {{ item.entity.moneda }} · {{ item.movimientos }} movimientos
+                                        </small>
+                                    </div>
+                                    <div class="text-end ms-sm-auto">
+                                        <div class="fw-bold text-gold-metallic home-account-amount">$ {{ item.saldoActual|money }}</div>
+                                        <small class="text-white-50">Inicial: {{ item.entity.saldoInicial|money }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-4">
+            <div class="glass-card-panel p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h6 class="section-title mb-1">Recurrentes</h6>
+                        <span class="section-subtitle">Los automáticos se registran solos; los demás te avisan</span>
+                    </div>
+                    <a href="{{ path('app_shortcuts') }}" class="btn btn-sm btn-outline-light border-secondary text-white-50">
+                        <i class="bi bi-gear"></i>
+                    </a>
+                </div>
+
+                {% if summary.atajos is empty %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-lightning-charge fs-1 text-warning"></i>
+                        <p class="text-white-50 mt-2 mb-3">Aún no tenés suscripciones.</p>
+                        <a href="{{ path('app_shortcut_new') }}" class="btn btn-sm btn-liquid-gold">Crear una suscripción</a>
+                    </div>
+                {% else %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for shortcut in summary.atajos %}
+                            <button
+                                type="button"
+                                class="shortcut-launch"
+                                data-shortcut-launch
+                                data-monto="{{ shortcut.monto }}"
+                                data-tipo="{{ shortcut.tipo }}"
+                                data-account="{{ shortcut.account.id }}"
+                                data-category="{{ shortcut.category ? shortcut.category.id : '' }}"
+                                data-descripcion="{{ shortcut.descripcion }}"
+                            >
+                                <i class="{{ shortcut.icono }}"></i> {{ shortcut.nombre }}
+                            </button>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-3 text-white-50" style="font-size: 0.78rem;">
+                        También podés registrarlos ahora mismo o elegirlos en el formulario de movimiento.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-xl-8">
+            <div class="glass-card-panel p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h6 class="section-title mb-1">Últimos movimientos</h6>
+                        <span class="section-subtitle">Lo más reciente de tus finanzas</span>
+                    </div>
+                    <a href="{{ path('app_transactions') }}" class="btn btn-sm btn-outline-light border-secondary text-white-50">
+                        Ver movimientos <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+
+                {% if summary.ultimosMovimientos is empty %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-journal-x fs-1 text-white-50"></i>
+                        <p class="text-white-50 mt-2 mb-3">No hay movimientos registrados todavía.</p>
+                        <button type="button" class="btn btn-liquid-gold btn-sm" data-bs-toggle="modal" data-bs-target="#transactionModal">
+                            Cargar movimiento
+                        </button>
+                    </div>
+                {% else %}
+                    <div class="table-responsive">
+                        <table class="table table-glass mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Movimiento</th>
+                                    <th>Cuenta</th>
+                                    <th class="text-end">Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody data-transaction-list>
+                                {% for transaction in summary.ultimosMovimientos %}
+                                    <tr>
+                                        <td class="text-white-50" data-label="Fecha">{{ transaction.fecha|date('d/m/Y H:i') }}</td>
+                                        <td data-label="Movimiento">
+                                            <div class="fw-semibold">{{ transaction.descripcion ?: (transaction.categoria ? transaction.categoria.nombre : 'Sin descripción') }}</div>
+                                            <small class="text-white-50">{{ transaction.tipo|capitalize }}</small>
+                                        </td>
+                                        <td class="text-white-50" data-label="Cuenta">{{ transaction.account.nombre }}</td>
+                                        <td class="text-end fw-bold {{ transaction.tipo == 'ingreso' ? 'text-success' : (transaction.tipo == 'gasto' ? 'text-danger' : 'text-info') }}" data-label="Monto">
+                                            {{ transaction.tipo == 'gasto' ? '-' : (transaction.tipo == 'ingreso' ? '+' : '') }}
+                                            $ {{ transaction.monto|money }}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-4">
+            <div class="glass-card-panel p-4 h-100">
+                <h6 class="section-title mb-1">Gastos por categoría</h6>
+                <span class="section-subtitle">Distribución de tus egresos</span>
+
+                {% if summary.gastosPorCategoria is empty %}
+                    <div class="text-center py-4 text-white-50" style="font-size: 0.85rem;">
+                        <i class="bi bi-pie-chart fs-1 d-block mb-2"></i>
+                        Cargá movimientos con categoría para ver este resumen.
+                    </div>
+                {% else %}
+                    <div class="d-flex flex-column gap-3 mt-3">
+                        {% for item in summary.gastosPorCategoria %}
+                            {% set percent = summary.gastos > 0 ? (item.total / summary.gastos * 100)|round : 0 %}
+                            <div>
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="text-white">{{ item.nombre }}</span>
+                                    <span class="text-white-50">$ {{ item.total|money }} · {{ percent }}%</span>
+                                </div>
+                                <div class="progress" style="height: 6px; background: rgba(255,255,255,0.08);">
+                                    <div
+                                        class="progress-bar"
+                                        role="progressbar"
+                                        style="width: {{ percent }}%; background: linear-gradient(90deg, #d4af37, #10b981);"
+                                        aria-valuenow="{{ percent }}"
+                                        aria-valuemin="0"
+                                        aria-valuemax="100"
+                                    ></div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

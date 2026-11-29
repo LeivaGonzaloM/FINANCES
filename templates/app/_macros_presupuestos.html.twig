@@ -1,0 +1,15 @@
+{% macro barra(porcentaje, atributo = 'data-limit-progress') %}
+    {% set nivel = porcentaje >= 100 ? 'danger' : (porcentaje >= 70 ? 'warning' : 'success') %}
+    <div class="progress budget-progress" style="height: 9px; background: rgba(255,255,255,0.08); border-radius: 999px;">
+        <div
+            class="progress-bar budget-progress-{{ nivel }}"
+            role="progressbar"
+            {{ atributo }}
+            data-budget-level="{{ nivel }}"
+            style="width: {{ min(100, porcentaje) }}%; border-radius: 999px;"
+            aria-valuenow="{{ porcentaje }}"
+            aria-valuemin="0"
+            aria-valuemax="100"
+        ></div>
+    </div>
+{% endmacro %}

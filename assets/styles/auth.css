@@ -1,0 +1,81 @@
+/* Fondo general con atmósfera financiera de lujo */
+body.auth-body {
+    background: linear-gradient(135deg, #0a0b0d 0%, #16181d 100%);
+    color: #e4e6eb;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Tarjeta Glassmorphism refinada con animación de entrada */
+.apple-glass-card {
+    background: rgba(22, 24, 30, 0.7);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    border-radius: 1rem;
+    animation: cardFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Animación de entrada suave */
+@keyframes cardFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Etiquetas (Labels) ultra legibles y con acento dorado */
+.auth-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #b0b3b8 !important;
+    margin-bottom: 0.4rem;
+    display: block;
+}
+
+/* Inputs con transición y enfoque dorado */
+.auth-input, .auth-select {
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #ffffff !important;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.auth-input:focus, .auth-select:focus {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: #d4af37 !important; /* Acento oro */
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15) !important;
+}
+
+.auth-input::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+}
+
+/* Botón de acción con destello dorado */
+.btn-gold {
+    background: linear-gradient(135deg, #f3e7b7 0%, #d4af37 100%);
+    color: #121214;
+    font-weight: 700;
+    border: none;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+}
+
+.btn-gold:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+    background: linear-gradient(135deg, #faedc2 0%, #dfb83b 100%);
+    color: #000000;
+}

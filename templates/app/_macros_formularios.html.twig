@@ -1,0 +1,24 @@
+{% macro campos_movimiento(formulario, prefijo_id = 'quick') %}
+    {{ form_errors(formulario) }}
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            {{ form_row(formulario.tipo) }}
+        </div>
+        <div class="col-md-6">
+            {{ form_row(formulario.monto) }}
+        </div>
+        <div class="col-md-6">
+            {{ form_row(formulario.fecha) }}
+        </div>
+        <div class="col-md-6">
+            {{ form_row(formulario.account) }}
+        </div>
+        <div class="col-md-6">
+            {{ form_row(formulario.category) }}
+        </div>
+        <div class="col-md-6">
+            {{ form_row(formulario.descripcion) }}
+        </div>
+    </div>
+{% endmacro %}

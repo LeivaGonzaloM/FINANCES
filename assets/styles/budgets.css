@@ -1,0 +1,12 @@
+/* Alertas tempranas de presupuesto: verde < 70%, amarillo 70-99%, rojo >= 100%. */
+.budget-progress-success {
+    background: linear-gradient(90deg, #059669, #34d399);
+}
+
+.budget-progress-warning {
+    background: linear-gradient(90deg, #d97706, #fbbf24);
+}
+
+.budget-progress-danger {
+    background: linear-gradient(90deg, #e11d48, #fb923c);
+}

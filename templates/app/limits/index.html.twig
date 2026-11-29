@@ -1,0 +1,126 @@
+{% extends 'app/layout.html.twig' %}
+{% from 'app/_macros_presupuestos.html.twig' import barra as barra_presupuesto %}
+
+{% block app_title %}Presupuestos por categoría{% endblock %}
+{% block app_heading %}<i class="bi bi-shield-lock text-danger me-2" aria-hidden="true"></i>Presupuestos por categoría{% endblock %}
+{% block app_subtitle %}Definí cuánto podés gastar por categoría cada mes (también por día o por año){% endblock %}
+
+{% block app_content %}
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <a href="{{ path('app_limits') }}" class="module-stat {{ estado == 'todos' ? 'is-active' : '' }}">
+                <span class="stat-label"><i class="bi bi-collection me-1" aria-hidden="true"></i> Todos</span>
+                <span class="stat-value">{{ stats.todos }}</span>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="{{ path('app_limits', {estado: 'activos'}) }}" class="module-stat {{ estado == 'activos' ? 'is-active' : '' }}">
+                <span class="stat-label"><i class="bi bi-shield-check me-1" aria-hidden="true"></i> Activos</span>
+                <span class="stat-value text-success">{{ stats.activos }}</span>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="{{ path('app_limits', {estado: 'superados'}) }}" class="module-stat {{ estado == 'superados' ? 'is-active' : '' }}">
+                <span class="stat-label"><i class="bi bi-exclamation-octagon me-1" aria-hidden="true"></i> Superados</span>
+                <span class="stat-value text-danger">{{ stats.superados }}</span>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="{{ path('app_limits', {estado: 'pausados'}) }}" class="module-stat {{ estado == 'pausados' ? 'is-active' : '' }}">
+                <span class="stat-label"><i class="bi bi-pause-circle me-1" aria-hidden="true"></i> Pausados</span>
+                <span class="stat-value text-secondary">{{ stats.pausados }}</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h5 class="section-title mb-1">Mis presupuestos</h5>
+            <span class="section-subtitle">
+                {{ limits|length }} de {{ stats.todos }} presupuesto{{ stats.todos == 1 ? '' : 's' }} configurado{{ stats.todos == 1 ? '' : 's' }}
+            </span>
+        </div>
+        <a href="{{ path('app_limit_new') }}" class="btn btn-liquid-gold btn-sm">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo presupuesto
+        </a>
+    </div>
+
+    {% if limits is empty %}
+        <div class="glass-card-panel p-5 text-center">
+            <i class="bi bi-exclamation-triangle fs-1 text-danger" aria-hidden="true"></i>
+            {% if estado == 'todos' %}
+                <p class="text-white-50 mt-3 mb-2">Todavía no definiste presupuestos por categoría.</p>
+                <small class="text-white-50 d-block mb-3" style="font-size: 0.8rem;">
+                    Ejemplo: “No gastar más de $50.000 por mes” o un tope diario solo para Supermercado.
+                </small>
+                <a href="{{ path('app_limit_new') }}" class="btn btn-liquid-gold btn-sm">Crear mi primer límite</a>
+            {% else %}
+                <p class="text-white-50 mt-3 mb-2">No hay límites en este estado.</p>
+                <a href="{{ path('app_limits') }}" class="btn btn-sm btn-outline-light border-secondary text-white-50 mt-2">
+                    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Ver todos los límites
+                </a>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="row g-4">
+            {% for item in limits %}
+                {% set limit = item.entity %}
+                {% set porcentaje = item.porcentaje %}
+                {% set excedido = porcentaje >= 100 %}
+                {% set restante = limit.montoLimite - item.gastado %}
+                <div class="col-12 col-lg-6">
+                    <div class="glass-card-panel p-4 h-100">
+                        <div class="d-flex align-items-start gap-3 mb-3">
+                            <span class="icon-tile {{ excedido ? 'text-danger' : 'text-success' }}">
+                                <i class="bi {{ excedido ? 'bi-exclamation-octagon' : 'bi-shield-check' }}" aria-hidden="true"></i>
+                            </span>
+                            <div class="flex-grow-1">
+                                <h6 class="section-title mb-1">{{ limit.nombre }}</h6>
+                                <span class="section-subtitle">
+                                    {{ limit.periodoLabel }} · {{ limit.category ? limit.category.nombre : 'Todos los gastos' }}
+                                </span>
+                            </div>
+                            <span class="badge rounded-pill {{ limit.activo ? 'bg-success' : 'bg-secondary' }} bg-opacity-10 border {{ limit.activo ? 'border-success' : 'border-secondary' }}"
+                                  style="font-size: 0.65rem;">
+                                {{ limit.activo ? 'Activo' : 'Pausado' }}
+                            </span>
+                        </div>
+
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span class="text-white-50">Gastado: <strong class="text-white">$ {{ item.gastado|money }}</strong></span>
+                            <span class="text-white-50">Tope: <strong class="text-gold-metallic">$ {{ limit.montoLimite|money }}</strong></span>
+                        </div>
+                        {{ barra_presupuesto(porcentaje) }}
+                        <div class="d-flex justify-content-between mt-2" style="font-size: 0.75rem;">
+                            <span class="{{ excedido ? 'text-danger' : 'text-white-50' }}">{{ porcentaje }}% del presupuesto</span>
+                            <span class="{{ restante < 0 ? 'text-danger' : 'text-white-50' }}">
+                                {{ restante < 0
+                                    ? 'Excedido por $ ' ~ (restante|abs)|money
+                                    : 'Disponible $ ' ~ restante|money }}
+                            </span>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 pt-3 mt-3 border-top" style="border-color: rgba(255,255,255,0.08) !important;">
+                            <form method="post" action="{{ path('app_limit_toggle', {id: limit.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('toggle-limit-' ~ limit.id) }}">
+                                <button type="submit" class="btn btn-sm {{ limit.activo ? 'btn-outline-warning' : 'btn-outline-success' }}">
+                                    <i class="bi {{ limit.activo ? 'bi-pause-circle' : 'bi-play-circle' }} me-1" aria-hidden="true"></i>
+                                    {{ limit.activo ? 'Pausar' : 'Activar' }}
+                                </button>
+                            </form>
+                            <a href="{{ path('app_limit_edit', {id: limit.id}) }}" class="btn btn-sm btn-outline-light border-secondary text-white-50">
+                                <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+                            </a>
+                            <form method="post" action="{{ path('app_limit_delete', {id: limit.id}) }}" onsubmit="return confirm('¿Eliminar este límite?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete-limit-' ~ limit.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash" aria-hidden="true"></i> Eliminar
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

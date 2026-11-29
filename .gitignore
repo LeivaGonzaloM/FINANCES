@@ -18,3 +18,14 @@
 /public/assets/
 /assets/vendor/
 ###< symfony/asset-mapper ###
+
+###> profile uploads ###
+/public/uploads/perfiles/*
+!/public/uploads/perfiles/.gitkeep
+###< profile uploads ###
+
+###> local only ###
+.DS_Store
+/.agents/
+/docs.dev/
+###< local only ###

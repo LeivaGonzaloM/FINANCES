@@ -1,0 +1,76 @@
+{% extends 'app/layout.html.twig' %}
+
+{% block app_title %}Mis datos personales{% endblock %}
+{% block app_heading %}<i class="bi bi-person-badge text-warning me-2" aria-hidden="true"></i>Mis datos personales{% endblock %}
+{% block app_subtitle %}Actualizá tu identidad, contacto y foto de perfil{% endblock %}
+
+{% block app_content %}
+    {% set url_avatar = avatar_path(persona ? persona.fotoPerfil : null)
+        ?: 'https://ui-avatars.com/api/?name=' ~ (persona ? (persona.nombre ~ '+' ~ persona.apellido)|url_encode : app.user.username|url_encode) ~ '&background=D4AF37&color=040709&bold=true' %}
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-8">
+            <div class="glass-card-panel p-4 p-md-5">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <div>
+                        <h5 class="section-title mb-1">Editar perfil</h5>
+                        <span class="section-subtitle">Los cambios se guardan solo en tu cuenta</span>
+                    </div>
+                    <a href="{{ path('app_home') }}" class="btn btn-sm btn-outline-light border-secondary text-white-50">
+                        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Volver al resumen
+                    </a>
+                </div>
+
+                {{ form_start(profileForm, {'action': path('app_profile')}) }}
+                    {{ form_errors(profileForm) }}
+
+                    <div class="row g-3">
+                        <div class="col-md-6">{{ form_row(profileForm.nombre) }}</div>
+                        <div class="col-md-6">{{ form_row(profileForm.apellido) }}</div>
+                        <div class="col-md-6">{{ form_row(profileForm.dni) }}</div>
+                        <div class="col-md-6">{{ form_row(profileForm.telefono) }}</div>
+                        <div class="col-12">{{ form_row(profileForm.direccion) }}</div>
+                        <div class="col-md-6">{{ form_row(profileForm.tipoPerfil) }}</div>
+                        <div class="col-md-6">{{ form_row(profileForm.razonSocial) }}</div>
+                        <div class="col-12">{{ form_row(profileForm.fotoPerfil) }}</div>
+                        <div class="col-12">{{ form_row(profileForm.fotoPerfilArchivo) }}</div>
+                    </div>
+
+                    <div class="d-flex flex-column flex-sm-row justify-content-end gap-2 mt-4">
+                        <a href="{{ path('app_home') }}" class="btn btn-sm px-4 text-white-50">Cancelar</a>
+                        <button type="submit" class="btn btn-liquid-gold px-4">
+                            <i class="bi bi-check2-circle me-1" aria-hidden="true"></i> Guardar cambios
+                        </button>
+                    </div>
+                {{ form_end(profileForm) }}
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="glass-card-panel p-4 h-100">
+                <div class="text-center mb-4">
+                    <img src="{{ url_avatar }}" alt="Foto de perfil" class="profile-avatar mx-auto"
+                         style="width: 96px; height: 96px;">
+                    <h6 class="section-title mt-3 mb-1">{{ persona ? persona.nombre ~ ' ' ~ persona.apellido : app.user.username }}</h6>
+                    <span class="section-subtitle">{{ persona ? persona.tipoPerfil|capitalize : 'Personal' }}</span>
+                </div>
+
+                <div class="border-top pt-3" style="border-color: rgba(255,255,255,0.08) !important;">
+                    <div class="small text-white-50 mb-2">
+                        <span class="d-block text-white">Usuario</span>
+                        {{ app.user.username }}
+                    </div>
+                    <div class="small text-white-50 mb-0">
+                        <span class="d-block text-white">Correo</span>
+                        <span class="text-break">{{ app.user.email }}</span>
+                    </div>
+                </div>
+
+                <p class="small text-white-50 mt-4 mb-0" style="font-size: 0.78rem;">
+                    <i class="bi bi-shield-check me-1" aria-hidden="true"></i>
+                    Estos datos no se comparten con otros usuarios.
+                </p>
+            </div>
+        </div>
+    </div>
+{% endblock %}

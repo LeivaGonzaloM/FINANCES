@@ -1,0 +1,99 @@
+{% extends 'app/layout.html.twig' %}
+
+{% block app_title %}Gastos e ingresos recurrentes{% endblock %}
+{% block app_heading %}Gastos e ingresos recurrentes{% endblock %}
+{% block app_subtitle %}Suscripciones fijas que se registran o te avisan antes del débito{% endblock %}
+
+{% block app_content %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h5 class="section-title mb-1">Mis suscripciones</h5>
+            <span class="section-subtitle">{{ shortcuts|length }} {{ shortcuts|length == 1 ? 'suscripción' : 'suscripciones' }} configurada{{ shortcuts|length == 1 ? '' : 's' }}</span>
+        </div>
+        <a href="{{ path('app_shortcut_new') }}" class="btn btn-liquid-gold btn-sm">
+            <i class="bi bi-plus-lg"></i> Nueva suscripción
+        </a>
+    </div>
+
+    {% if shortcuts is empty %}
+        <div class="glass-card-panel p-5 text-center">
+            <i class="bi bi-calendar-check fs-1 text-warning"></i>
+            <p class="text-white-50 mt-3 mb-2">Todavía no creaste suscripciones.</p>
+            <small class="text-white-50 d-block mb-3" style="font-size: 0.8rem;">
+                Ejemplo: “Netflix” con su monto, cuenta y día 5 de cada mes. Te avisamos antes del débito o lo registramos por vos.
+            </small>
+            <a href="{{ path('app_shortcut_new') }}" class="btn btn-liquid-gold btn-sm">Crear mi primera suscripción</a>
+        </div>
+    {% else %}
+        <div class="row g-4">
+            {% for shortcut in shortcuts %}
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="glass-card-panel p-4 h-100">
+                        <div class="d-flex align-items-start gap-3 mb-3">
+                            <span class="icon-tile shortcut-card-icon">
+                                <i class="{{ shortcut.icono }}"></i>
+                            </span>
+                            <div class="flex-grow-1">
+                                <h6 class="section-title mb-0">{{ shortcut.nombre }}</h6>
+                                <span class="section-subtitle">
+                                    {{ shortcut.tipo|capitalize }} · {{ shortcut.account.nombre }}
+                                </span>
+                            </div>
+                            <span class="badge rounded-pill bg-{{ shortcut.tipo == 'ingreso' ? 'success' : 'danger' }} bg-opacity-10 border border-{{ shortcut.tipo == 'ingreso' ? 'success' : 'danger' }}">
+                                $ {{ shortcut.monto|money }}
+                            </span>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <span class="badge rounded-pill bg-dark border border-secondary text-white-50" style="font-size: 0.66rem;">
+                                <i class="bi bi-calendar3 me-1" aria-hidden="true"></i> Día {{ shortcut.dia }} · {{ shortcut.vencimientoPara(hoy)|date('d/m') }}
+                            </span>
+                            <span class="badge rounded-pill bg-{{ shortcut.autoRegistrar ? 'success' : 'info' }} bg-opacity-10 border border-{{ shortcut.autoRegistrar ? 'success' : 'info' }}" style="font-size: 0.66rem;">
+                                <i class="bi bi-{{ shortcut.autoRegistrar ? 'robot' : 'bell' }} me-1" aria-hidden="true"></i> {{ shortcut.autoRegistrar ? 'Automático' : 'Solo aviso' }}
+                            </span>
+                            <span class="badge rounded-pill bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25" style="font-size: 0.66rem;">
+                                <i class="bi bi-clock-history me-1" aria-hidden="true"></i> {{ shortcut.avisoDias }}d antes
+                            </span>
+                            {% if not shortcut.activo %}
+                                <span class="badge rounded-pill bg-secondary bg-opacity-25 text-white-50 border border-secondary" style="font-size: 0.66rem;">
+                                    <i class="bi bi-pause-circle me-1" aria-hidden="true"></i> Pausada
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="text-white-50 mb-3" style="font-size: 0.8rem;">
+                            <div><i class="bi bi-wallet2 me-1"></i> {{ shortcut.account.nombre }}</div>
+                            <div><i class="bi bi-tag me-1"></i> {{ shortcut.category ? shortcut.category.nombre : 'Sin categoría' }}</div>
+                            {% if shortcut.descripcion %}
+                                <div class="mt-2"><i class="bi bi-card-text me-1"></i> {{ shortcut.descripcion }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 pt-3 border-top" style="border-color: rgba(255,255,255,0.08) !important;">
+                            <button type="button" class="btn btn-sm btn-liquid-gold"
+                                    data-shortcut-launch
+                                    data-monto="{{ shortcut.monto }}"
+                                    data-tipo="{{ shortcut.tipo }}"
+                                    data-account="{{ shortcut.account.id }}"
+                                    data-category="{{ shortcut.category ? shortcut.category.id : '' }}"
+                                    data-descripcion="{{ shortcut.descripcion }}">
+                                <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> Registrar ahora
+                            </button>
+                            <a href="{{ path('app_shortcut_edit', {id: shortcut.id}) }}"
+                               class="btn btn-sm btn-outline-light border-secondary text-white-50">
+                                <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+                            </a>
+                            <form method="post" action="{{ path('app_shortcut_delete', {id: shortcut.id}) }}"
+                                  onsubmit="return confirm('¿Eliminar esta suscripción?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete-shortcut-' ~ shortcut.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash" aria-hidden="true"></i> Eliminar
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

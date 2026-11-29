@@ -1,0 +1,26 @@
+{% set flashColors = {
+    'danger': '239,68,68',
+    'warning': '245,158,11',
+    'success': '16,185,129',
+    'info': '59,130,246',
+} %}
+{% set flashIcons = {
+    'danger': 'bi-exclamation-octagon',
+    'warning': 'bi-exclamation-triangle',
+    'success': 'bi-check-circle',
+    'info': 'bi-info-circle',
+} %}
+
+{% for type, messages in app.flashes %}
+    {% for message in messages %}
+        {% set rgb = flashColors[type]|default('212,175,55') %}
+        {% set icon = flashIcons[type]|default('bi-bell') %}
+        <div class="alert alert-dismissible fade show app-flash m-3 mb-0"
+             role="alert"
+             style="background: rgba({{ rgb }},0.12); border-color: rgba({{ rgb }},0.35); color: #f8fafc;">
+            <i class="bi {{ icon }} me-2" aria-hidden="true"></i>
+            {{ message }}
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Cerrar aviso"></button>
+        </div>
+    {% endfor %}
+{% endfor %}

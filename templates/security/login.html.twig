@@ -1,0 +1,105 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .auth-center-wrapper {
+            min-height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            position: relative;
+            z-index: 2;
+        }
+        .apple-vision-glass {
+            width: 100%;
+            max-width: 480px;
+            background: rgba(14, 18, 17, 0.6);
+            backdrop-filter: blur(36px) saturate(180%);
+            -webkit-backdrop-filter: blur(36px) saturate(180%);
+            border-radius: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-top: 1px solid rgba(243, 229, 171, 0.35);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8);
+        }
+        .apple-glass-input {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            color: #ffffff !important;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+        }
+        .apple-glass-input:focus {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border-color: #d4af37 !important;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25) !important;
+        }
+        .auth-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.11em;
+            color: rgba(235, 240, 238, 0.75) !important;
+            margin-bottom: 0.45rem;
+            display: block;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="auth-center-wrapper">
+        <div class="apple-vision-glass p-4 p-md-5">
+        
+            <div class="text-center mb-4">
+                <div class="mb-3 d-flex justify-content-center">
+                    <span class="d-inline-flex align-items-center justify-content-center gold-badge-icon">
+                        <i class="bi bi-gem fs-4"></i>
+                    </span>
+                </div>
+                <h3 class="fw-bold tracking-wide mb-1 text-gold-metallic">FINANCE$</h3>
+                <p class="small mb-0" style="color: rgba(255, 255, 255, 0.6);"></p>
+            </div>
+
+            {% if error %}
+                <div class="alert small py-2 mb-4 rounded-3 text-center" role="alert" style="background: rgba(220, 38, 38, 0.15); border: 1px solid rgba(248, 113, 113, 0.35); color: #fca5a5; backdrop-filter: blur(10px);">
+                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                </div>
+            {% endif %}
+
+            <form action="{{ path('app_login') }}" method="post">
+                <div class="mb-3">
+                    <label for="username" class="auth-label">Correo o usuario</label>
+                    <input type="text" value="{{ last_username }}" name="_username" id="username" class="form-control apple-glass-input" autocomplete="username" placeholder="correo@ejemplo.com o usuario" required autofocus>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="auth-label">Contraseña</label>
+                    <input type="password" name="_password" id="password" class="form-control apple-glass-input" autocomplete="current-password" placeholder="••••••••" required>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input class="form-check-input" type="checkbox" id="remember_me" name="_remember_me" checked>
+                    <label class="form-check-label small text-white-50" for="remember_me">
+                        Recordarme en este dispositivo
+                    </label>
+                </div>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}" data-controller="csrf-protection">
+
+                <button type="submit" class="btn btn-liquid-gold w-100 text-uppercase">
+                    Iniciar Sesión
+                </button>
+            </form>
+
+            <div class="text-center mt-4 pt-2 border-top" style="border-color: rgba(255, 255, 255, 0.08) !important;">
+                <p class="small mb-0" style="color: rgba(255, 255, 255, 0.55);">
+                    ¿Aún no tienes cuenta? 
+                    <a href="{{ path('app_register_step1') }}" class="text-decoration-none fw-semibold text-gold-metallic">Crear cuenta</a>
+                </p>
+            </div>
+
+        </div>
+    </div>
+{% endblock %}

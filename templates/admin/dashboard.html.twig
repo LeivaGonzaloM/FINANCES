@@ -1,0 +1,146 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Panel de administración <small>FINANCE$</small>{% endblock %}
+
+{% block main %}
+    <div class="admin-dashboard">
+        <section class="admin-hero">
+            <div>
+                <span class="admin-eyebrow">
+                    <i class="fa fa-gem" aria-hidden="true"></i>
+                    Back office FINANCE$
+                </span>
+                <h2>Todo el sistema, en un vistazo.</h2>
+                <p>
+                    Revisá cuentas, movimientos, usuarios y la planificación financiera
+                    de cada perfil desde un mismo lugar. Los datos se actualizan en tiempo real.
+                </p>
+            </div>
+            <div class="admin-hero-actions">
+                <a href="{{ path('app_home') }}" class="admin-btn admin-btn-gold">
+                    <i class="fa fa-arrow-left" aria-hidden="true"></i>
+                    Volver a FINANCE$
+                </a>
+                <a href="{{ path('admin_profile_index') }}" class="admin-btn admin-btn-glass">
+                    <i class="fa fa-user" aria-hidden="true"></i>
+                    Mi perfil
+                </a>
+            </div>
+        </section>
+
+        <div class="admin-stat-grid">
+            {% for stat in stats %}
+                <div class="admin-stat-card">
+                    <span class="admin-stat-icon">
+                        <i class="{{ stat.icon }}" aria-hidden="true"></i>
+                    </span>
+                    <span class="admin-stat-value">{{ stat.value }}</span>
+                    <span class="admin-stat-label">{{ stat.label }}</span>
+                </div>
+            {% endfor %}
+        </div>
+
+        <h2 class="admin-section-title">Módulos de gestión</h2>
+
+        <div class="admin-module-grid">
+            <a href="{{ path('admin_account_index') }}" class="admin-module-card">
+                <span class="admin-module-head">
+                    <span class="admin-module-icon"><i class="fa fa-wallet" aria-hidden="true"></i></span>
+                    <h3>Cuentas</h3>
+                </span>
+                <p>Efectivo, bancos y billeteras virtuales de todos los usuarios.</p>
+                <span class="admin-module-link">Abrir módulo <i class="fa fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+
+            <a href="{{ path('admin_transaction_index') }}" class="admin-module-card">
+                <span class="admin-module-head">
+                    <span class="admin-module-icon"><i class="fa fa-right-left" aria-hidden="true"></i></span>
+                    <h3>Transacciones</h3>
+                </span>
+                <p>Ingresos y egresos registrados, con su categoría y cuenta asociada.</p>
+                <span class="admin-module-link">Abrir módulo <i class="fa fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+
+            <a href="{{ path('admin_category_index') }}" class="admin-module-card">
+                <span class="admin-module-head">
+                    <span class="admin-module-icon"><i class="fa fa-tags" aria-hidden="true"></i></span>
+                    <h3>Categorías</h3>
+                </span>
+                <p>Clasificación compartida para ordenar los movimientos financieros.</p>
+                <span class="admin-module-link">Abrir módulo <i class="fa fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+
+            <a href="{{ path('admin_currency_index') }}" class="admin-module-card">
+                <span class="admin-module-head">
+                    <span class="admin-module-icon"><i class="fa fa-coins" aria-hidden="true"></i></span>
+                    <h3>Monedas</h3>
+                </span>
+                <p>Catálogo administrable de monedas disponibles al crear cuentas.</p>
+                <span class="admin-module-link">Abrir módulo <i class="fa fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+
+            <a href="{{ path('admin_wallet_type_index') }}" class="admin-module-card">
+                <span class="admin-module-head">
+                    <span class="admin-module-icon"><i class="fa fa-credit-card" aria-hidden="true"></i></span>
+                    <h3>Tipos de billetera</h3>
+                </span>
+                <p>Catálogo administrable de tipos de cuenta y billetera virtual.</p>
+                <span class="admin-module-link">Abrir módulo <i class="fa fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+
+            <a href="{{ path('admin_spending_limit_index') }}" class="admin-module-card">
+                <span class="admin-module-head">
+                    <span class="admin-module-icon"><i class="fa fa-triangle-exclamation" aria-hidden="true"></i></span>
+                    <h3>Límites de gasto</h3>
+                </span>
+                <p>Topes diarios, mensuales y anuales configurados por los usuarios.</p>
+                <span class="admin-module-link">Abrir módulo <i class="fa fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+
+            <a href="{{ path('admin_savings_goal_index') }}" class="admin-module-card">
+                <span class="admin-module-head">
+                    <span class="admin-module-icon"><i class="fa fa-piggy-bank" aria-hidden="true"></i></span>
+                    <h3>Objetivos de ahorro</h3>
+                </span>
+                <p>Metas, aportes y progreso de ahorro de cada cuenta.</p>
+                <span class="admin-module-link">Abrir módulo <i class="fa fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+
+            <a href="{{ path('admin_user_index') }}" class="admin-module-card">
+                <span class="admin-module-head">
+                    <span class="admin-module-icon"><i class="fa fa-users" aria-hidden="true"></i></span>
+                    <h3>Usuarios</h3>
+                </span>
+                <p>Altas, roles, estado de acceso y datos de contacto de la plataforma.</p>
+                <span class="admin-module-link">Abrir módulo <i class="fa fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+
+            <a href="{{ path('admin_persona_index') }}" class="admin-module-card">
+                <span class="admin-module-head">
+                    <span class="admin-module-icon"><i class="fa fa-id-card" aria-hidden="true"></i></span>
+                    <h3>Perfiles</h3>
+                </span>
+                <p>Datos personales y fiscales asociados a cada cuenta de usuario.</p>
+                <span class="admin-module-link">Abrir módulo <i class="fa fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+
+            <a href="{{ path('admin_notification_index') }}" class="admin-module-card">
+                <span class="admin-module-head">
+                    <span class="admin-module-icon"><i class="fa fa-bell" aria-hidden="true"></i></span>
+                    <h3>Notificaciones</h3>
+                </span>
+                <p>Avisos generados por límites, objetivos y actividad de la cuenta.</p>
+                <span class="admin-module-link">Abrir módulo <i class="fa fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+
+            <a href="{{ path('admin_auditoria_index') }}" class="admin-module-card">
+                <span class="admin-module-head">
+                    <span class="admin-module-icon"><i class="fa fa-shield-halved" aria-hidden="true"></i></span>
+                    <h3>Auditoría</h3>
+                </span>
+                <p>Historial de acciones sensibles para revisar trazabilidad y seguridad.</p>
+                <span class="admin-module-link">Abrir módulo <i class="fa fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+        </div>
+    </div>
+{% endblock %}

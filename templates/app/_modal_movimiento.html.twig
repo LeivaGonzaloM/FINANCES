@@ -1,0 +1,72 @@
+{% from 'app/_macros_formularios.html.twig' import campos_movimiento %}
+{% set esta_abierto = abierto|default(false) %}
+
+<div class="modal {{ esta_abierto ? 'show d-block' : 'fade' }}" id="transactionModal" tabindex="-1"
+     aria-labelledby="transactionModalLabel"
+     aria-hidden="{{ esta_abierto ? 'false' : 'true' }}"
+     {% if esta_abierto %}style="background: rgba(0, 0, 0, 0.65);"{% endif %}>
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content theme-surface text-white border-0">
+            <div class="modal-header border-bottom px-4 py-3" style="border-color: rgba(255,255,255,0.1) !important;">
+                <h5 class="modal-title fw-bold text-gold-metallic mb-0" id="transactionModalLabel">
+                    <i class="bi bi-journal-plus me-2" aria-hidden="true"></i>Nueva Transacción Financiera
+                </h5>
+                <a href="{{ path('app_home') }}" class="btn-close btn-close-white" aria-label="Cerrar"></a>
+            </div>
+            <div class="modal-body p-4 p-md-5">
+                {{ form_start(formulario, {'attr': {'id': 'quickTransactionForm'}}) }}
+                    {{ campos_movimiento(formulario, 'quick') }}
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{{ path('app_home') }}" class="btn btn-sm px-4 text-white-50">Cancelar</a>
+                        <button type="submit" class="btn btn-liquid-gold px-5">Guardar Transacción</button>
+                    </div>
+                {{ form_end(formulario) }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        if (window.__financeShortcutAutofill) {
+            return;
+        }
+        window.__financeShortcutAutofill = true;
+
+        function fillFromShortcut(data, form = document.getElementById('quickTransactionForm')) {
+            if (!form) {
+                return;
+            }
+
+            const fields = {
+                'transaction[tipo]': data.tipo,
+                'transaction[monto]': data.monto,
+                'transaction[account]': data.account,
+                'transaction[category]': data.category,
+                'transaction[descripcion]': data.descripcion,
+            };
+
+            Object.entries(fields).forEach(([name, value]) => {
+                const element = form.elements[name];
+                if (element && value !== undefined && value !== null && value !== '') {
+                    element.value = value;
+                    element.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
+        }
+
+        document.addEventListener('click', function (event) {
+            const button = event.target.closest('[data-shortcut-launch]');
+            if (!button) {
+                return;
+            }
+
+            fillFromShortcut(button.dataset);
+            const modalElement = document.getElementById('transactionModal');
+            if (modalElement && window.bootstrap) {
+                bootstrap.Modal.getOrCreateInstance(modalElement).show();
+            }
+        });
+
+    })();
+</script>

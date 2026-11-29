@@ -1,12 +1,19 @@
 # see https://symfony.com/doc/current/reference/configuration/framework.html
 framework:
-    secret: '%env(APP_SECRET)%'
+    secret: "%env(APP_SECRET)%"
+
+    # Detrás de ngrok/Cloudflare/nginx, Symfony debe confiar en el proxy para
+    # generar URLs https y respetar X-Forwarded-Proto.
+    trusted_proxies: "%env(TRUSTED_PROXIES)%"
+    trusted_headers: ["x-forwarded-for", "x-forwarded-proto", "x-forwarded-port", "x-forwarded-host"]
 
     # Note that the session will be started ONLY if you read or write from it.
     session: true
 
-    #esi: true
-    #fragments: true
+    # Habilitar validación moderna por atributos de PHP 8
+    validation:
+        enabled: true
+        enable_attributes: true
 
 when@test:
     framework:

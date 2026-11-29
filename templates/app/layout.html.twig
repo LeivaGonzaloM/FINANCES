@@ -1,0 +1,784 @@
+{% extends 'base.html.twig' %}
+
+{% block body_attributes %}data-finances-app="true"{% endblock %}
+
+{% block title %}{% block app_title %}Panel Principal{% endblock %} — FINANCE${% endblock %}
+
+{% block body %}
+    {% set ruta_actual = app.request.attributes.get('_route') %}
+    {% set persona = app.user.persona %}
+    {% set url_avatar = avatar_path(persona ? persona.fotoPerfil : null) ?: 'https://ui-avatars.com/api/?name=' ~ (persona ? (persona.nombre ~ '+' ~ persona.apellido)|url_encode : app.user.username|url_encode) ~ '&background=D4AF37&color=040709&bold=true' %}
+    {% set atajos = app.user.shortcuts|sort((a, b) => a.nombre <=> b.nombre) %}
+    {% set notificaciones_sin_leer = notification_count() %}
+
+    <div class="dashboard-layout">
+        {% include 'app/_barra_lateral.html.twig' %}
+
+        <main class="main-dashboard">
+            <div id="offlineBanner" class="offline-banner" role="status" aria-live="polite" hidden>
+                <i class="bi bi-cloud-slash-fill fs-5" aria-hidden="true"></i>
+                <span id="offlineBannerText" class="flex-grow-1"></span>
+                <button type="button" id="offlineSyncBtn" class="btn btn-sm btn-liquid-gold" hidden>
+                    <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i> Sincronizar
+                </button>
+            </div>
+
+            <header class="app-topbar px-4 py-3 border-bottom d-flex justify-content-between align-items-center">
+                <div class="app-topbar-main d-flex align-items-center gap-3">
+                    <button
+                        class="btn text-white d-lg-none p-2 flex-shrink-0"
+                        type="button"
+                        data-bs-toggle="offcanvas"
+                        data-bs-target="#mobileSidebar"
+                        style="background: rgba(255,255,255,0.08);"
+                        aria-label="Abrir menú"
+                    >
+                        <i class="bi bi-list fs-5" aria-hidden="true"></i>
+                    </button>
+                    <div class="app-topbar-titles min-width-0">
+                        <h5 class="app-topbar-title fw-bold text-white mb-0 fs-6">{% block app_heading %}{% endblock %}</h5>
+                        <small class="app-topbar-subtitle text-white-50" style="font-size: 0.75rem;">
+                            {% block app_subtitle %}Datos reales de tu cuenta{% endblock %}
+                        </small>
+                    </div>
+                </div>
+
+                <div class="app-topbar-actions gold d-flex align-items-center gap-3">
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-outline-light border-secondary text-white-50 flex-shrink-0"
+                        data-bs-toggle="modal"
+                        data-bs-target="#transactionModal"
+                        aria-label="Registrar movimiento"
+                    >
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i> <span class="d-none d-sm-inline">Registrar</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-sm p-2 text-gold-metallic flex-shrink-0"
+                        style="background: rgba(212,175,55,0.08); border: 1px solid rgba(212,175,55,0.25); border-radius: 0.6rem;"
+                        data-controller="privacy"
+                        data-action="click->privacy#toggle"
+                        data-privacy-url="{{ path('app_user_privacy_save') }}"
+                        data-privacy-token="{{ csrf_token('user-privacy') }}"
+                        data-privacy-hidden="{{ ocultar_montos_activo() ? '1' : '0' }}"
+                        aria-pressed="{{ ocultar_montos_activo() ? 'true' : 'false' }}"
+                        aria-label="{{ ocultar_montos_activo() ? 'Mostrar montos' : 'Ocultar montos' }}"
+                        title="{{ ocultar_montos_activo() ? 'Mostrar montos' : 'Ocultar montos' }}"
+                        data-privacy-toggle
+                    >
+                        <i class="bi {{ ocultar_montos_activo() ? 'bi-eye-slash' : 'bi-eye' }} fs-6" aria-hidden="true"></i>
+                    </button>
+
+                    <div
+                        class="dropdown"
+                        data-controller="notificaciones-recientes"
+                        data-notificaciones-recientes-url="{{ path('app_notifications_recentes') }}"
+                    >
+                        <a
+                            href="#"
+                            class="btn btn-sm p-2 position-relative text-gold-metallic dropdown-toggle"
+                            data-bs-toggle="dropdown"
+                            data-action="click->notificaciones-recientes#onTriggerClick"
+                            data-target="notificaciones-recientes.toggleBtn"
+                            aria-expanded="false"
+                            aria-label="Centro de notificaciones"
+                            title="Notificaciones"
+                            style="background: rgba(212,175,55,0.08); border: 1px solid rgba(212,175,55,0.25); border-radius: 0.6rem;"
+                        >
+                            <i class="bi bi-bell-fill fs-6" aria-hidden="true" style="color: #d4af37;"></i>
+                            {% if notificaciones_sin_leer > 0 %}
+                                <span
+                                    class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                    data-notification-badge
+                                    style="font-size: 0.6rem;"
+                                >{{ notificaciones_sin_leer }}</span>
+                            {% endif %}
+                        </a>
+
+                        <div class="dropdown-menu dropdown-menu-end p-2" style="min-width: 320px; max-width: 440px;">
+                            <div class="dropdown-header mb-2">
+                                <small class="text-white-50">Notificaciones recientes</small>
+                            </div>
+
+                            {# Solo esta zona la reescribe el controller AJAX; el enlace al
+                               centro queda fijo para no duplicarlo en cada render. #}
+                            <div data-target="notificaciones-recientes.list">
+                                <div class="dropdown-item-text text-white-50 small text-center py-2">Cargando avisos…</div>
+                            </div>
+
+                            <div class="dropdown-divider my-1"></div>
+                            <a href="{{ path('app_notifications') }}" class="dropdown-item d-flex align-items-center justify-content-center text-gold-metallic small fw-semibold" style="text-decoration: none;">
+                                <i class="bi bi-arrow-right-circle me-1" aria-hidden="true"></i> Ver centro de notificaciones
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="position-relative">
+                        <button
+                            type="button"
+                            class="profile-avatar-button"
+                            onclick="toggleUserSidecar(event)"
+                            aria-label="Abrir opciones de usuario"
+                            aria-expanded="false"
+                            aria-controls="userSidecarMenu"
+                        >
+                            <img src="{{ url_avatar }}" alt="Perfil" class="profile-avatar">
+                        </button>
+                        <div id="userSidecarMenu" class="profile-sidecar-menu" role="menu" aria-label="Menú de usuario">
+                            {% set menuStats = menu_stats() %}
+
+                            <div class="sidecar-header">
+                                <div class="sidecar-identity">
+                                    <img src="{{ url_avatar }}" alt="" class="sidecar-avatar">
+                                    <div class="min-width-0">
+                                        
+                                        <strong class="sidecar-name d-block text-truncate">{{ persona ? persona.nombre ~ ' ' ~ persona.apellido : app.user.username }}</strong>
+                                        {% if is_granted('ROLE_ADMIN') %}
+                                            <span class="sidebar-role-badge mt-1" aria-label="Rol Administrador">
+                                                Administrador
+                                            </span>
+                                        {% else %}
+                                            <small class="sidecar-profile">Perfil {{ persona ? persona.tipoPerfil|capitalize : 'Personal' }}</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="sidecar-metrics" aria-label="Resumen del mes">
+                                    <div class="sidecar-metric">
+                                        <span>Patrimonio</span>
+                                        <strong>$ {{ menuStats.patrimonio|money(0) }}</strong>
+                                    </div>
+                                    <div class="sidecar-metric is-income">
+                                        <span>Ingresos</span>
+                                        <strong>+ {{ menuStats.ingresos|money(0) }}</strong>
+                                    </div>
+                                    <div class="sidecar-metric is-expense">
+                                        <span>Gastos</span>
+                                        <strong>- {{ menuStats.gastos|money(0) }}</strong>
+                                    </div>
+                                </div>
+
+                                <div class="sidecar-chart">
+                                    <div class="sidecar-sparkline">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <small>Flujo neto · 7 días</small>
+                                            <span class="sidecar-trend {{ menuStats.tendencia >= 0 ? 'is-up' : 'is-down' }}">
+                                                <i class="bi {{ menuStats.tendencia >= 0 ? 'bi-arrow-up-right' : 'bi-arrow-down-right' }}" aria-hidden="true"></i>
+                                                {{ menuStats.tendencia > 0 ? '+' : '' }}{{ menuStats.tendencia|number_format(1, ',', '.') }}%
+                                            </span>
+                                        </div>
+                                        <svg viewBox="0 0 100 32" preserveAspectRatio="none" role="img" aria-label="Flujo neto de los últimos 7 días">
+                                            <polyline
+                                                points="{{ menuStats.sparkline }}"
+                                                fill="none"
+                                                stroke="var(--fin-neon)"
+                                                stroke-width="1.6"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                vector-effect="non-scaling-stroke"
+                                            />
+                                        </svg>
+                                    </div>
+
+                                    <div class="sidecar-ring" style="--ring: {{ menuStats.ratio|number_format(1, '.', ',') }}%">
+                                        <div class="text-center">
+                                            <span>{{ menuStats.ratio|number_format(0) }}%</span>
+                                            <small>ingresos</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <nav class="sidecar-nav" aria-label="Opciones de usuario">
+                                <a href="{{ path('app_notifications') }}" class="sidecar-item d-flex justify-content-between align-items-center" role="menuitem">
+                                    <span><i class="bi bi-bell-fill me-2" aria-hidden="true"></i> Centro de notificaciones</span>
+                                    {% if notificaciones_sin_leer > 0 %}
+                                        <span class="badge rounded-pill bg-danger" data-notification-badge style="font-size: 0.62rem;">{{ notificaciones_sin_leer }}</span>
+                                    {% endif %}
+                                </a>
+                                <button type="button" class="sidecar-item w-100 bg-transparent border-0 text-start" data-bs-toggle="modal" data-bs-target="#themeModal" role="menuitem">
+                                    <i class="bi bi-palette me-2" aria-hidden="true"></i> Ajustar Apariencia
+                                </button>
+                                <a href="{{ path('app_profile') }}" class="sidecar-item" role="menuitem">
+                                    <i class="bi bi-person-badge me-2" aria-hidden="true"></i> Mis datos personales
+                                </a>
+                                {% if is_granted('ROLE_ADMIN') %}
+                                    <a href="{{ path('admin') }}" class="sidecar-item" role="menuitem">
+                                        <i class="bi bi-shield-lock me-2" aria-hidden="true"></i> Panel de Administración
+                                    </a>
+                                {% endif %}
+                            </nav>
+
+                            <div class="dropdown-divider my-1"></div>
+                            <form method="post" action="{{ path('app_logout') }}" class="m-0">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
+                                <button type="submit" class="sidecar-item sidecar-logout w-100 bg-transparent border-0 text-start" role="menuitem">
+                                    <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i> Cerrar Sesión
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="container-fluid p-3 p-md-4">
+                {% block app_content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    {# Modal real de transacciones: se comparte en todas las pantallas autenticadas. #}
+    {{ render(controller('App\\Controller\\TransactionController::modal')) }}
+
+    {# MODAL APARIENCIA #}
+    <div class="modal fade" id="themeModal" tabindex="-1" aria-labelledby="themeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+            <div class="modal-content theme-surface text-white border-0">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold text-gold-metallic fs-6" id="themeModalLabel"><i class="bi bi-palette me-2" aria-hidden="true"></i>Apariencia y Temas</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                {% set savedThemes = app.user.themeConfig.saved|default([]) %}
+                {% set themeStyleActual = app.user.themeConfig.style|default('glass') %}
+                {% set themeRadiusActual = app.user.themeConfig.radius|default(60) %}
+                <div class="modal-body theme-console-body p-4">
+                    <input type="hidden" id="themePreset" value="{{ app.user.themeConfig.preset|default('custom') }}">
+                    <input type="hidden" id="themeMode" value="{{ app.user.themeConfig.mode|default('dark') }}">
+                    <input type="hidden" id="themeStyleInput" value="{{ themeStyleActual }}">
+                    <input type="hidden" id="themeRadiusInput" value="{{ themeRadiusActual }}">
+                    <input type="hidden" id="themeCsrfToken" value="{{ csrf_token('user-theme') }}">
+
+                    <section class="theme-section">
+                        <h6 class="theme-section-title"><i class="bi bi-circle-half me-2" aria-hidden="true"></i> Modo de apariencia</h6>
+                        <div class="theme-mode-toggle" role="group" aria-label="Modo de apariencia">
+                            <button
+                                type="button"
+                                class="theme-mode-choice"
+                                data-theme-choice="light"
+                                aria-pressed="{{ app.user.themeConfig.mode|default('dark') == 'light' ? 'true' : 'false' }}"
+                                onclick="applyMode('light')"
+                            >
+                                <i class="bi bi-sun" aria-hidden="true"></i> Claro
+                            </button>
+                            <button
+                                type="button"
+                                class="theme-mode-choice"
+                                data-theme-choice="dark"
+                                aria-pressed="{{ app.user.themeConfig.mode|default('dark') == 'dark' ? 'true' : 'false' }}"
+                                onclick="applyMode('dark')"
+                            >
+                                <i class="bi bi-moon-stars" aria-hidden="true"></i> Oscuro
+                            </button>
+                        </div>
+                    </section>
+
+                    <section class="theme-section">
+                        <h6 class="theme-section-title"><i class="bi bi-stars me-2" aria-hidden="true"></i> Temas precargados</h6>
+                        <p class="theme-hint">Cambian colores, forma, cristal y diseño. Tus movimientos y cifras no se tocan.</p>
+                        <div class="theme-preset-grid">
+                            {% for presetId, item in theme_presets() %}
+                                <button
+                                    type="button"
+                                    class="theme-preset-card"
+                                    data-theme-preset-card
+                                    data-config="{{ item.config|json_encode|e('html_attr') }}"
+                                    style="--preset-a: {{ item.config.primary }}; --preset-b: {{ item.config.neon }}; --preset-bg: {{ item.config.bg }};"
+                                >
+                                    <span class="theme-preset-preview" aria-hidden="true"><span></span><span></span><span></span></span>
+                                    <span class="theme-preset-name">{{ item.label }}</span>
+                                    <small>{{ item.description }}</small>
+                                </button>
+                            {% endfor %}
+                        </div>
+                    </section>
+
+                    <section class="theme-section">
+                        <h6 class="theme-section-title"><i class="bi bi-shapes me-2" aria-hidden="true"></i> Diseño de superficies</h6>
+                        <div class="theme-style-grid" role="group" aria-label="Diseño de superficies">
+                            {% for styleId, styleLabel in theme_style_labels() %}
+                                <button
+                                    type="button"
+                                    class="theme-style-choice"
+                                    data-theme-style-choice="{{ styleId }}"
+                                    aria-pressed="{{ themeStyleActual == styleId ? 'true' : 'false' }}"
+                                >
+                                    <i class="bi bi-{{ styleId == 'glass' ? 'droplets' : styleId == 'solid' ? 'square-fill' : styleId == 'outline' ? 'square' : styleId == 'aurora' ? 'clouds' : 'lightning-charge' }} me-1" aria-hidden="true"></i>
+                                    {{ styleLabel }}
+                                </button>
+                            {% endfor %}
+                        </div>
+                    </section>
+
+                    <section class="theme-section">
+                        <h6 class="theme-section-title"><i class="bi bi-palette me-2" aria-hidden="true"></i> Colores</h6>
+                        <div class="row g-3">
+                            <div class="col-6 col-md-3">
+                                <label class="theme-field-label" for="colorPrimary">Primario</label>
+                                <input type="color" id="colorPrimary" class="form-control form-control-color w-100" value="{{ app.user.themeConfig.primary|default('#10b981') }}">
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label class="theme-field-label" for="colorSecondary">Acento</label>
+                                <input type="color" id="colorSecondary" class="form-control form-control-color w-100" value="{{ app.user.themeConfig.secondary|default('#d4af37') }}">
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label class="theme-field-label" for="colorBg">Fondo</label>
+                                <input type="color" id="colorBg" class="form-control form-control-color w-100" value="{{ app.user.themeConfig.bg|default('#040709') }}">
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label class="theme-field-label" for="colorNeon">Neón / bordes</label>
+                                <input type="color" id="colorNeon" class="form-control form-control-color w-100" value="{{ app.user.themeConfig.neon|default('#d4af37') }}">
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="theme-section">
+                        <h6 class="theme-section-title"><i class="bi bi-sliders2 me-2" aria-hidden="true"></i> Intensidad</h6>
+                        <div class="row g-3">
+                            <div class="col-12 col-md-4">
+                                <label class="theme-field-label d-flex justify-content-between" for="rangeGlass"><span>Cristal</span><output id="rangeGlassValue">{{ app.user.themeConfig.glass|default(18) }}%</output></label>
+                                <input type="range" class="form-range theme-range" id="rangeGlass" min="0" max="100" value="{{ app.user.themeConfig.glass|default(18) }}">
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="theme-field-label d-flex justify-content-between" for="rangeGlow"><span>Brillo neón</span><output id="rangeGlowValue">{{ app.user.themeConfig.glow|default(55) }}%</output></label>
+                                <input type="range" class="form-range theme-range" id="rangeGlow" min="0" max="100" value="{{ app.user.themeConfig.glow|default(55) }}">
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="theme-field-label d-flex justify-content-between" for="rangeAurora"><span>Aurora</span><output id="rangeAuroraValue">{{ app.user.themeConfig.aurora|default(60) }}%</output></label>
+                                <input type="range" class="form-range theme-range" id="rangeAurora" min="0" max="100" value="{{ app.user.themeConfig.aurora|default(60) }}">
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="theme-field-label d-flex justify-content-between" for="rangeRadius"><span>Redondez</span><output id="rangeRadiusValue">{{ themeRadiusActual }}%</output></label>
+                                <input type="range" class="form-range theme-range" id="rangeRadius" min="0" max="100" value="{{ themeRadiusActual }}">
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="theme-section">
+                        <h6 class="theme-section-title"><i class="bi bi-bookmark-star me-2" aria-hidden="true"></i> Mis configuraciones</h6>
+                        <div class="theme-save-row">
+                            <label class="visually-hidden" for="presetName">Nombre de la configuración</label>
+                            <input type="text" id="presetName" class="form-control theme-name-input" maxlength="40" placeholder="Ej. Modo enfoque nocturno" autocomplete="off">
+                            <button type="button" id="randomThemeBtn" class="btn theme-ghost-btn"><i class="bi bi-shuffle me-1" aria-hidden="true"></i> Aleatorio</button>
+                            <button type="button" id="savePresetBtn" class="btn theme-ghost-btn"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Guardar combinación</button>
+                        </div>
+                        <p class="theme-hint mb-0">Probá una combinación aleatoria; si te gusta, poné un nombre y guardala.</p>
+
+                        {% if savedThemes %}
+                            <div class="saved-theme-list">
+                                {% for item in savedThemes %}
+                                    <div class="saved-theme-card" data-preset-card data-config="{{ item.config|default({})|json_encode|e('html_attr') }}">
+                                        <span class="saved-theme-swatch" style="--swatch-a: {{ item.config.primary|default('#10b981') }}; --swatch-b: {{ item.config.neon|default('#d4af37') }}" aria-hidden="true"></span>
+                                        <div class="min-width-0 flex-grow-1">
+                                            <strong class="d-block text-truncate">{{ item.name }}</strong>
+                                            <small>{{ item.config.mode|default('dark') == 'light' ? 'Claro' : 'Oscuro' }} · {{ theme_style_label(item.config.style|default('glass')) }} · {{ theme_preset_label(item.config.preset|default('custom')) }}</small>
+                                        </div>
+                                        <button type="button" class="saved-theme-action" data-apply-preset="{{ item.id }}" title="Aplicar {{ item.name }}" aria-label="Aplicar {{ item.name }}"><i class="bi bi-play-fill" aria-hidden="true"></i></button>
+                                        <button type="button" class="saved-theme-action is-danger" data-delete-preset="{{ item.id }}" title="Eliminar {{ item.name }}" aria-label="Eliminar {{ item.name }}"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="theme-empty">Todavía no guardaste combinaciones. Ajustá los controles, poné un nombre y guardá tu primera configuración.</p>
+                        {% endif %}
+                    </section>
+                </div>
+                <div class="modal-footer border-top theme-console-footer">
+                    <button type="button" class="btn btn-sm text-white-50" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" id="saveThemeBtn" class="btn btn-liquid-gold btn-sm px-4">Guardar Tema</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+    <script>
+        function positionUserSidecar() {
+            const menu = document.getElementById('userSidecarMenu');
+            const trigger = document.querySelector('.profile-avatar-button');
+            if (!menu || !trigger) {
+                return;
+            }
+
+            // El menú vive en <body> para no ser recortado por el scroll de
+            // .main-dashboard ni por el backdrop-filter de la barra superior.
+            const rect = trigger.getBoundingClientRect();
+            const gap = 12;
+            const width = menu.offsetWidth || Math.min(340, window.innerWidth - 24);
+            const height = menu.offsetHeight || 480;
+            const left = Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12));
+            let top = rect.bottom + gap;
+            if (top + height > window.innerHeight - 12) {
+                top = Math.max(12, rect.top - height - gap);
+            }
+
+            menu.style.left = Math.round(left) + 'px';
+            menu.style.top = Math.round(top) + 'px';
+            menu.style.right = 'auto';
+        }
+
+        function closeUserSidecar() {
+            const menu = document.getElementById('userSidecarMenu');
+            const trigger = document.querySelector('.profile-avatar-button');
+            menu?.classList.remove('show');
+            trigger?.setAttribute('aria-expanded', 'false');
+        }
+
+        function toggleUserSidecar(e) {
+            e.stopPropagation();
+            const menu = document.getElementById('userSidecarMenu');
+            const isOpen = !menu?.classList.contains('show');
+
+            if (isOpen) {
+                menu.classList.add('show');
+                positionUserSidecar();
+                requestAnimationFrame(positionUserSidecar);
+            } else {
+                closeUserSidecar();
+            }
+            e.currentTarget?.setAttribute('aria-expanded', String(isOpen));
+        }
+
+        function ensureUserSidecarPortal() {
+            const menu = document.getElementById('userSidecarMenu');
+            if (!menu) {
+                return;
+            }
+
+            // Turbo reemplaza el <body>: volver a anclar el menú evita que una
+            // navegación lo deje dentro de un contenedor con overflow/backdrop.
+            if (menu.parentElement !== document.body) {
+                document.body.appendChild(menu);
+            }
+
+            const main = document.querySelector('.main-dashboard');
+            if (main && main !== menu._sidecarScrollTarget) {
+                main.addEventListener('scroll', closeUserSidecar, { passive: true });
+                menu._sidecarScrollTarget = main;
+            }
+
+            if (menu.classList.contains('show')) {
+                positionUserSidecar();
+            }
+        }
+
+        if (!window.__financeSidecarPortalReady) {
+            window.__financeSidecarPortalReady = true;
+            window.addEventListener('resize', () => {
+                if (document.getElementById('userSidecarMenu')?.classList.contains('show')) {
+                    positionUserSidecar();
+                }
+            });
+            window.addEventListener('pageshow', ensureUserSidecarPortal);
+            document.addEventListener('turbo:load', ensureUserSidecarPortal);
+            document.addEventListener('turbo:before-visit', closeUserSidecar);
+        }
+        ensureUserSidecarPortal();
+
+        document.addEventListener('click', function (event) {
+            const menu = document.getElementById('userSidecarMenu');
+            const trigger = document.querySelector('.profile-avatar-button');
+            if (menu?.classList.contains('show') && !menu.contains(event.target) && !trigger?.contains(event.target)) {
+                closeUserSidecar();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeUserSidecar();
+            }
+        });
+
+        ['themeModal', 'transactionModal'].forEach(function (id) {
+            document.getElementById(id)?.addEventListener('show.bs.modal', function () {
+                const offcanvas = document.getElementById('mobileSidebar');
+                if (offcanvas && window.bootstrap) {
+                    bootstrap.Offcanvas.getOrCreateInstance(offcanvas).hide();
+                }
+                closeUserSidecar();
+            });
+        });
+
+        const pInput = document.getElementById('colorPrimary');
+        const sInput = document.getElementById('colorSecondary');
+        const bInput = document.getElementById('colorBg');
+        const nInput = document.getElementById('colorNeon');
+        const glassInput = document.getElementById('rangeGlass');
+        const glowInput = document.getElementById('rangeGlow');
+        const auroraInput = document.getElementById('rangeAurora');
+        const radiusInput = document.getElementById('rangeRadius');
+        const presetInput = document.getElementById('themePreset');
+        const modeInput = document.getElementById('themeMode');
+        const styleInput = document.getElementById('themeStyleInput');
+        const csrfInput = document.getElementById('themeCsrfToken');
+        const presetNameInput = document.getElementById('presetName');
+        const themeChoices = Array.from(document.querySelectorAll('[data-theme-choice]'));
+        const styleChoices = Array.from(document.querySelectorAll('[data-theme-style-choice]'));
+        const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+        const themeSaveUrl = '{{ path('app_user_theme_save') }}';
+        const themeRandomUrl = '{{ path('app_user_theme_random') }}';
+        const presetSaveUrl = '{{ path('app_user_theme_preset_add') }}';
+        const presetDeleteUrl = '{{ path('app_user_theme_preset_delete', {'id': '__ID__'}) }}';
+
+        function isLightColor(hex) {
+            const match = /^#([0-9a-f]{6})$/i.exec(hex || '');
+            if (!match) {
+                return false;
+            }
+            const value = match[1];
+            const red = parseInt(value.slice(0, 2), 16);
+            const green = parseInt(value.slice(2, 4), 16);
+            const blue = parseInt(value.slice(4, 6), 16);
+
+            return 0.299 * red + 0.587 * green + 0.114 * blue > 140;
+        }
+
+        function syncRangeOutputs() {
+            const outputs = {
+                rangeGlass: glassInput,
+                rangeGlow: glowInput,
+                rangeAurora: auroraInput,
+                rangeRadius: radiusInput,
+            };
+            Object.entries(outputs).forEach(([id, input]) => {
+                const output = document.getElementById(id + 'Value');
+                if (input && output) {
+                    output.value = input.value + '%';
+                    output.textContent = input.value + '%';
+                }
+            });
+        }
+
+        function syncThemeVars() {
+            const root = document.documentElement;
+            const primary = pInput?.value || '#10b981';
+            const secondary = sInput?.value || '#d4af37';
+            const neon = nInput?.value || '#d4af37';
+            const glass = Number(glassInput?.value || 18) / 100;
+            const glow = Number(glowInput?.value || 55) / 100;
+            const aurora = Number(auroraInput?.value || 60) / 100;
+            const radius = Number(radiusInput?.value || 60);
+            const style = styleInput?.value || 'glass';
+            const isLight = root.getAttribute('data-theme') === 'light';
+
+            root.style.setProperty('--aurora-color-1', primary + '88');
+            root.style.setProperty('--aurora-color-2', neon + '77');
+            root.style.setProperty('--aurora-color-3', secondary + '66');
+            root.style.setProperty('--accent-gold', neon);
+            root.style.setProperty('--fin-primary', primary);
+            root.style.setProperty('--fin-neon', neon);
+            root.style.setProperty('--fin-panel-rgb', isLight ? '255 253 247' : '10 14 13');
+            root.style.setProperty('--fin-glass-alpha', String(glass));
+            root.style.setProperty('--fin-glow-alpha', String(glow));
+            root.style.setProperty('--fin-glow-percent', Math.round(glow * 100) + '%');
+            root.style.setProperty('--fin-glow-px', Math.round(glow * 100 * 0.6) + 'px');
+            root.style.setProperty('--fin-aurora-alpha', String(aurora));
+            root.style.setProperty('--fin-radius', Math.round(radius * 0.28) + 'px');
+            root.style.setProperty('--fin-blur', Math.round(glass * 100 * 0.4) + 'px');
+            root.style.setProperty('--fin-border-alpha', (0.12 + glow * 0.4).toFixed(2));
+            root.style.setProperty('--fin-shadow-alpha', (glow * 0.4).toFixed(2));
+            root.setAttribute('data-theme-style', style);
+            document.body.style.backgroundColor = bInput?.value || '#040709';
+            themeColorMeta?.setAttribute('content', bInput?.value || '#040709');
+            syncRangeOutputs();
+        }
+
+        function applyMode(mode, normalizeBackground = true) {
+            const selected = mode === 'light' ? 'light' : 'dark';
+
+            if (normalizeBackground) {
+                if (selected === 'light' && !isLightColor(bInput.value)) {
+                    bInput.value = '#f7f4ec';
+                }
+                if (selected === 'dark' && isLightColor(bInput.value)) {
+                    bInput.value = '#040709';
+                }
+            }
+
+            modeInput.value = selected;
+            document.documentElement.setAttribute('data-theme', selected);
+            themeChoices.forEach((button) => {
+                button.setAttribute('aria-pressed', String(button.dataset.themeChoice === selected));
+            });
+            syncThemeVars();
+        }
+
+        function applyStyle(style) {
+            const selected = styleChoices.some((button) => button.dataset.themeStyleChoice === style) ? style : 'glass';
+            styleInput.value = selected;
+            styleChoices.forEach((button) => {
+                button.setAttribute('aria-pressed', String(button.dataset.themeStyleChoice === selected));
+            });
+            syncThemeVars();
+        }
+
+        function applyPreset(config) {
+            pInput.value = config.primary || '#10b981';
+            sInput.value = config.secondary || '#d4af37';
+            bInput.value = config.bg || (config.mode === 'light' ? '#f7f4ec' : '#040709');
+            nInput.value = config.neon || '#d4af37';
+            glassInput.value = config.glass ?? 18;
+            glowInput.value = config.glow ?? 55;
+            auroraInput.value = config.aurora ?? 60;
+            radiusInput.value = config.radius ?? 60;
+            presetInput.value = config.preset || 'custom';
+            applyStyle(config.style || 'glass');
+            applyMode(config.mode || 'dark', false);
+        }
+
+        async function applyRandomTheme() {
+            const response = await fetch(themeRandomUrl, { headers: { Accept: 'application/json' } });
+            if (!response.ok) {
+                throw new Error('Respuesta HTTP ' + response.status);
+            }
+            const config = await response.json();
+            applyPreset(config);
+            presetNameInput.value = 'Aleatoria ' + new Date().toLocaleString('es-AR', {
+                day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+            });
+        }
+
+        function currentConfig() {
+            return {
+                primary: pInput.value,
+                secondary: sInput.value,
+                bg: bInput.value,
+                preset: presetInput.value,
+                mode: modeInput.value,
+                neon: nInput.value,
+                glass: Number(glassInput.value),
+                glow: Number(glowInput.value),
+                aurora: Number(auroraInput.value),
+                style: styleInput.value,
+                radius: Number(radiusInput.value),
+            };
+        }
+
+        async function apiRequest(url, options = {}) {
+            const response = await fetch(url, {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfInput?.value || '',
+                    ...(options.headers || {}),
+                },
+            });
+            if (!response.ok) {
+                throw new Error('Respuesta HTTP ' + response.status);
+            }
+            return response.json().catch(() => ({}));
+        }
+
+        async function saveTheme(reloadAfterSave = true) {
+            await apiRequest(themeSaveUrl, {
+                method: 'POST',
+                body: JSON.stringify(currentConfig()),
+            });
+            if (reloadAfterSave) {
+                bootstrap.Modal.getInstance(document.getElementById('themeModal'))?.hide();
+                location.reload();
+            }
+        }
+
+        [pInput, sInput, bInput, nInput].forEach((input) => {
+            input?.addEventListener('input', syncThemeVars);
+        });
+        [glassInput, glowInput, auroraInput, radiusInput].forEach((input) => {
+            input?.addEventListener('input', syncThemeVars);
+        });
+
+        document.querySelectorAll('[data-theme-preset-card]').forEach((card) => {
+            card.addEventListener('click', () => {
+                let config = {};
+                try {
+                    config = JSON.parse(card.dataset.config || '{}');
+                } catch (e) {
+                    config = {};
+                }
+                applyPreset(config);
+            });
+        });
+
+        styleChoices.forEach((button) => {
+            button.addEventListener('click', () => applyStyle(button.dataset.themeStyleChoice));
+        });
+
+        document.getElementById('randomThemeBtn')?.addEventListener('click', async () => {
+            try {
+                await applyRandomTheme();
+            } catch (e) {
+                alert('No se pudo generar una combinación aleatoria. Inténtalo de nuevo.');
+            }
+        });
+
+        applyStyle(styleInput.value || 'glass');
+        applyMode(modeInput.value || 'dark');
+
+        document.getElementById('saveThemeBtn')?.addEventListener('click', async () => {
+            try {
+                await saveTheme();
+            } catch (e) {
+                alert('No se pudo guardar el tema. Inténtalo de nuevo.');
+            }
+        });
+
+        document.getElementById('savePresetBtn')?.addEventListener('click', async () => {
+            const name = presetNameInput?.value.trim() || '';
+            if (!name) {
+                alert('Poné un nombre para la configuración.');
+                presetNameInput?.focus();
+                return;
+            }
+
+            try {
+                await apiRequest(presetSaveUrl, {
+                    method: 'POST',
+                    body: JSON.stringify({ name, config: currentConfig() }),
+                });
+                location.reload();
+            } catch (e) {
+                alert('No se pudo guardar la combinación. Inténtalo de nuevo.');
+            }
+        });
+
+        document.querySelectorAll('[data-apply-preset]').forEach((button) => {
+            button.addEventListener('click', async () => {
+                const card = button.closest('[data-preset-card]');
+                let config = {};
+                try {
+                    config = JSON.parse(card?.dataset.config || '{}');
+                } catch (e) {
+                    config = {};
+                }
+
+                applyPreset(config);
+
+                try {
+                    await saveTheme(false);
+                    location.reload();
+                } catch (e) {
+                    alert('No se pudo aplicar la combinación. Inténtalo de nuevo.');
+                }
+            });
+        });
+
+        document.querySelectorAll('[data-delete-preset]').forEach((button) => {
+            button.addEventListener('click', async () => {
+                if (!window.confirm('¿Eliminar esta combinación guardada?')) {
+                    return;
+                }
+                try {
+                    await apiRequest(presetDeleteUrl.replace('__ID__', encodeURIComponent(button.dataset.deletePreset)), {
+                        method: 'DELETE',
+                    });
+                    location.reload();
+                } catch (e) {
+                    alert('No se pudo eliminar la combinación. Inténtalo de nuevo.');
+                }
+            });
+        });
+    </script>
+{% endblock %}

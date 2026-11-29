@@ -1,0 +1,4 @@
+'Invalid credentials.': 'Correo, usuario o contraseña incorrectos.'
+'Bad credentials.': 'Correo, usuario o contraseña incorrectos.'
+'Invalid CSRF token.': 'El token de seguridad no es válido. Vuelve a intentarlo.'
+'Too many failed login attempts, please try again later.': 'Demasiados intentos fallidos. Inténtalo de nuevo más tarde.'

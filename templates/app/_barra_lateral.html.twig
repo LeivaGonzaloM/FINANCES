@@ -1,0 +1,82 @@
+{% from 'app/_macros_barra_lateral.html.twig' import elementos_navegacion %}
+
+{# SIDEBAR IZQUIERDO (ESCRITORIO) #}
+<aside class="sidebar-left d-none d-lg-flex" aria-label="Navegación principal">
+    <div>
+        <div class="sidebar-brand d-flex align-items-center gap-2 mb-3 pb-3">
+            <span class="gold-badge-icon d-inline-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                <i class="bi bi-gem fs-6"></i>
+            </span>
+            <span class="fw-bold fs-5 text-gold-metallic">FINANCE$</span>
+        </div>
+
+        <div class="sidebar-identity">
+            <img src="{{ url_avatar }}" class="sidebar-identity-avatar" alt="Foto de {{ persona ? persona.nombre : app.user.username }}">
+            <div class="sidebar-identity-copy">
+                <span class="sidebar-identity-name">
+                    {{ persona ? persona.nombre ~ ' ' ~ persona.apellido : app.user.username }}
+                </span>
+                {% if is_granted('ROLE_ADMIN') %}
+                    <span class="sidebar-role-badge" aria-label="Rol Administrador">
+                        Administrador
+                    </span>
+                {% else %}
+                    <span class="sidebar-identity-meta">
+                        {{ persona ? persona.tipoPerfil|capitalize : 'Personal' }}
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <nav
+            class="d-flex flex-column gap-1"
+            data-controller="sidebar"
+            data-action="keydown->sidebar#onKeydown click->sidebar#onClick"
+        >
+            {{ elementos_navegacion(atajos, ruta_actual) }}
+        </nav>
+    </div>
+
+    <div class="sidebar-footnote">
+        <small class="text-white-50 d-block" style="font-size: 0.72rem;">
+            <i class="bi bi-phone me-1" aria-hidden="true"></i> Se instala como app en tu teléfono
+        </small>
+        <small class="text-white-50 d-block mt-1" style="font-size: 0.72rem;">
+            <i class="bi bi-shield-check me-1" aria-hidden="true"></i> Datos privados por usuario
+        </small>
+    </div>
+</aside>
+
+{# MISMO MENÚ EN EL OFFCANVAS MÓVIL #}
+<div class="offcanvas offcanvas-start text-white" tabindex="-1" id="mobileSidebar" aria-label="Menú de navegación">
+    <div class="offcanvas-header border-bottom sidebar-offcanvas-header">
+        <div class="d-flex align-items-center gap-2 min-width-0">
+            <img src="{{ url_avatar }}" class="profile-avatar sidebar-identity-avatar" style="width: 38px; height: 38px;" alt="Foto de {{ persona ? persona.nombre : app.user.username }}">
+            <div class="min-width-0">
+                <span class="d-block fw-bold text-gold-metallic text-truncate">
+                    {{ persona ? persona.nombre ~ ' ' ~ persona.apellido : app.user.username }}
+                </span>
+                {% if is_granted('ROLE_ADMIN') %}
+                    <span class="sidebar-role-badge" aria-label="Rol Administrador">
+                        Administrador
+                    </span>
+                {% else %}
+                    <span class="sidebar-identity-meta">
+                        {{ persona ? persona.tipoPerfil|capitalize : 'Personal' }}
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+    </div>
+    <div class="offcanvas-body">
+        <nav
+            class="d-flex flex-column gap-1"
+            data-controller="sidebar"
+            data-action="keydown->sidebar#onKeydown click->sidebar#onClick"
+        >
+            {{ elementos_navegacion(atajos, ruta_actual) }}
+        </nav>
+        
+    </div>
+</div>

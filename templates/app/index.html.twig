@@ -1,0 +1,763 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}FINANCE${% endblock %}
+
+{% block stylesheets %}
+    <style>
+        .navbar-glass {
+            background: rgba(8, 12, 11, 0.8);
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1030;
+        }
+
+        .nav-actions-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* CONTENEDOR CAJA DE DINERO */
+        .money-box-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        /* Solo el dropdown del navbar necesita aislamiento de layout: Bootstrap
+           mide el scrollHeight del collapse y el hijo absoluto lo infla. En el
+           hero NO se aplica, porque el stacking context dejaría el dropdown
+           debajo de la card de cristal de la sección siguiente. */
+        #navMoneyBox {
+            contain: layout;
+        }
+
+        /* TAMAÑO ÚNICO: navbar y hero comparten el mismo botón compacto. */
+        .btn-unified-size {
+            min-width: 11rem;
+            min-height: 2.85rem;
+            border-radius: 0.65rem;
+            padding: 0.55rem 1rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+            line-height: 1.4;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            white-space: nowrap;
+            transition: all 0.25s ease;
+        }
+
+        /* Hero: dos acciones del mismo ancho y alto. En móvil se apilan. */
+        .hero-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+            width: 100%;
+            max-width: 20rem;
+            margin-inline: auto;
+        }
+
+        .hero-actions .money-box-container,
+        .hero-actions .btn-unified-size {
+            width: 100%;
+        }
+
+        .hero-actions .money-box-container {
+            display: block;
+        }
+
+        @media (min-width: 576px) {
+            .hero-actions {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                max-width: 30rem;
+            }
+        }
+
+        @media (min-width: 992px) {
+            .hero-actions {
+                grid-template-columns: repeat(2, minmax(0, 13.5rem));
+                margin-inline: auto;
+            }
+        }
+
+        .btn-money-trigger {
+            background: linear-gradient(135deg, #fff3c4 0%, #d4af37 50%, #996515 100%);
+            color: #040709;
+            border: none;
+            box-shadow:
+                0 10px 30px rgba(212, 175, 55, 0.4),
+                inset 0 1px 1px rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+        }
+
+        .btn-money-trigger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(212, 175, 55, 0.6);
+            color: #040709;
+        }
+
+        /* DETALLE DE BÓVEDA: mismo tamaño que el botón del navbar. */
+        .hero-vault-btn {
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(
+                    circle at 12% 50%,
+                    rgba(255, 255, 255, 0.45) 0 2px,
+                    transparent 3px
+                ),
+                radial-gradient(
+                    circle at 88% 50%,
+                    rgba(255, 255, 255, 0.45) 0 2px,
+                    transparent 3px
+                ),
+                linear-gradient(135deg, #fff3c4 0%, #d4af37 50%, #996515 100%);
+        }
+
+        .hero-vault-btn::before {
+            content: "";
+            position: absolute;
+            inset: 4px;
+            border: 1px solid rgba(4, 7, 9, 0.22);
+            border-radius: 0.45rem;
+            pointer-events: none;
+            transition:
+                transform 0.45s ease,
+                opacity 0.35s ease;
+        }
+
+        .vault-dial {
+            position: relative;
+            z-index: 1;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            background: radial-gradient(circle, #040709 35%, #1c2530 36%, #d4af37 72%);
+            color: #f3e5ab;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 0 2px rgba(4, 7, 9, 0.18);
+            transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .money-box-container.open .vault-dial {
+            transform: rotate(100deg) scale(1.08);
+        }
+
+        .money-box-container.open .hero-vault-btn::before {
+            transform: scale(1.04);
+            opacity: 0.35;
+        }
+
+        @media (max-width: 991.98px) {
+            .nav-actions-container {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                width: 100%;
+            }
+
+            .nav-actions-container .btn-unified-size,
+            .nav-actions-container .money-box-container {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .btn-unified-size {
+                min-width: 0;
+            }
+
+            .nav-actions-container {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-title {
+                font-size: clamp(2rem, 9vw, 3.15rem);
+            }
+
+            .hero-summary-card {
+                overflow: hidden;
+            }
+
+            .hero-balance-value {
+                font-size: clamp(1.35rem, 6.2vw, 1.9rem);
+                line-height: 1.15;
+            }
+
+            .hero-kpi-value {
+                font-size: clamp(0.95rem, 4.3vw, 1.15rem);
+                line-height: 1.2;
+            }
+        }
+
+        .btn-outline-gold {
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            color: #f3e5ab;
+        }
+        .btn-outline-gold:hover {
+            background: rgba(212, 175, 55, 0.22);
+            color: #fff;
+        }
+
+        /* MENÚ DESPLEGABLE DE APERTURA */
+        .money-box-dropdown {
+            position: absolute;
+            top: calc(100% + 12px);
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px) scale(0.95);
+            width: 230px;
+            background: rgba(8, 12, 11, 0.98);
+            /* Sin blur: el panel ya es opaco y el filtro se rasteriza mal
+               mientras se escala durante la animación. */
+            border: 1px solid rgba(212, 175, 55, 0.6);
+            border-radius: 1rem;
+            padding: 0.6rem;
+            box-shadow:
+                0 25px 50px rgba(0, 0, 0, 0.9),
+                0 0 30px rgba(212, 175, 55, 0.35);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .money-box-container.open .money-box-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0) scale(1);
+        }
+
+        /* En pantallas angostas el menú se alinea al botón y no se sale del viewport. */
+        @media (max-width: 991.98px) {
+            .nav-actions-container .money-box-dropdown {
+                left: auto;
+                right: 0;
+                transform: translateY(-10px) scale(0.95);
+            }
+
+            .nav-actions-container .money-box-container.open .money-box-dropdown {
+                opacity: 1;
+                visibility: visible;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .hero-actions .money-box-dropdown {
+                left: 0;
+                width: 100%;
+                transform: translateY(-10px) scale(0.98);
+            }
+
+            .hero-actions .money-box-container.open .money-box-dropdown {
+                opacity: 1;
+                visibility: visible;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .money-option-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            color: #f3e5ab;
+            font-weight: 600;
+            font-size: 0.88rem;
+            border-radius: 0.65rem;
+            padding: 0.7rem 1rem;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .money-option-btn:hover {
+            background: linear-gradient(135deg, #d4af37, #996515);
+            color: #040709;
+            border-color: #fff3c4;
+        }
+
+        /* LLUVIA LENTA Y ACUMULACIÓN DE DINERO EN PANTALLA */
+        .gold-rain-particle {
+            position: fixed;
+            pointer-events: none;
+            font-size: 1.6rem;
+            z-index: 9999;
+            animation: fallAndPile 4.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        @keyframes fallAndPile {
+            0% {
+                opacity: 0;
+                transform: translateY(-60px) rotate(0deg) scale(0.6);
+            }
+            20% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0.95;
+                transform: translateY(calc(100vh - 50px)) rotate(var(--final-rotate))
+                    scale(1.1);
+            }
+        }
+
+        .feature-glass-card {
+            background: rgba(14, 18, 17, 0.48);
+            backdrop-filter: blur(30px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-top: 1px solid rgba(243, 229, 171, 0.3);
+            border-radius: 1.5rem;
+        }
+        /* app.css limita .modal-dialog a max-width:100% para evitar desbordes;
+           aquí queremos el ancho estándar de Bootstrap (500 px). */
+        #contactModal .modal-dialog {
+            max-width: 500px;
+        }
+
+        /* Formulario de contacto sobre fondo oscuro */
+        #contactModal .form-label {
+            color: rgba(255, 255, 255, 0.65);
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+        #contactModal .form-control {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #fff;
+            border-radius: 0.65rem;
+            font-size: 0.9rem;
+        }
+        #contactModal .form-control:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(212, 175, 55, 0.65);
+            box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.15);
+            color: #fff;
+        }
+        #contactModal .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.35);
+        }
+        #contactModal .invalid-feedback,
+        #contactModal .text-danger {
+            font-size: 0.78rem;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="d-flex flex-column min-vh-100 w-100">
+
+        {# NAVBAR #}
+        <nav class="navbar navbar-expand-lg navbar-dark navbar-glass sticky-top py-3">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2 fw-bold fs-4 text-gold-metallic" href="{{ path('app_landing') }}">
+                    <span class="d-inline-flex align-items-center justify-content-center gold-badge-icon" style="width: 38px; height: 38px;">
+                        <i class="bi bi-gem fs-5"></i>
+                    </span>
+                    <span>FINANCE$</span>
+                </a>
+
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#landingNavbar">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="landingNavbar">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 gap-lg-3">
+                        <li class="nav-item"><a class="nav-link text-white-50" href="#caracteristicas">Características</a></li>
+                        <li class="nav-item"><a class="nav-link text-white-50" href="#como-funciona">¿Cómo funciona?</a></li>
+                    </ul>
+
+                    <div class="nav-actions-container">
+                        <button type="button" class="btn btn-outline-gold btn-unified-size btnInstallPwaTrigger">
+                            <i class="bi bi-download"></i>
+                            <span>Descargar App</span>
+                        </button>
+
+                        <div class="money-box-container" id="navMoneyBox">
+                            <button type="button" class="btn-money-trigger btn-unified-size w-100" onclick="toggleMoneyBox('navMoneyBox', event)">
+                                <span class="btn-text">Ingresar al Sitio</span> <i class="bi bi-chevron-down ms-1 small"></i>
+                            </button>
+                            <div class="money-box-dropdown">
+                                <a href="{{ path('app_login') }}" class="money-option-btn">
+                                    <i class="bi bi-box-arrow-in-right text-warning"></i> Iniciar Sesión
+                                </a>
+                                <a href="{{ path('app_register_step1') }}" class="money-option-btn">
+                                    <i class="bi bi-person-plus text-success"></i> Registrarse
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        {# HERO SECTION #}
+        <header class="container py-5 my-auto">
+            <div class="row align-items-center justify-content-center g-5 py-4 text-center">
+                <div class="col-12">
+
+                    <h1 class="display-4 hero-title fw-bold text-white mb-3">
+                        Control financiero de nivel <span class="text-gold-metallic">ejecutivo</span>
+                    </h1>
+                    <p class="lead mb-4 text-white-50">
+                        Gestiona ingresos, egresos y balances personales o empresariales, con acceso rápido desde tu pantalla de inicio y reportes ejecutivos.
+                    </p>
+
+                    <div class="hero-actions">
+                        <button type="button" class="btn btn-outline-gold btn-unified-size btnInstallPwaTrigger">
+                            <i class="bi bi-cloud-arrow-down"></i>
+                            <span>Descargar App</span>
+                        </button>
+
+                        <div class="money-box-container" id="heroMoneyBox">
+                            <button type="button" class="btn-money-trigger btn-unified-size hero-vault-btn" onclick="toggleMoneyBox('heroMoneyBox', event)">
+                                <span class="vault-dial"><i class="bi bi-shield-lock"></i></span>
+                                <span class="btn-text">Ingresar al Sitio</span> <i class="bi bi-chevron-down ms-1"></i>
+                            </button>
+                            <div class="money-box-dropdown">
+                                <a href="{{ path('app_login') }}" class="money-option-btn">
+                                    <i class="bi bi-box-arrow-in-right text-warning"></i> Iniciar Sesión
+                                </a>
+                                <a href="{{ path('app_register_step1') }}" class="money-option-btn">
+                                    <i class="bi bi-person-plus text-success"></i> Registrarse
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-10 col-xl-8">
+                    <div class="feature-glass-card hero-summary-card p-4 p-md-5 mx-auto">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                            <div class="min-width-0">
+                                <span class="auth-label mb-1">Balance</span>
+                                <h2 class="fw-bold text-gold-metallic mb-0 hero-balance-value">$ 77.480.500,00</h2>
+                            </div>
+                            <span class="gold-badge-icon d-inline-flex align-items-center justify-content-center flex-shrink-0">
+                                <i class="bi bi-graph-up-arrow fs-4"></i>
+                            </span>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-12 col-sm-6">
+                                <div class="p-3 rounded-4 h-100" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25);">
+                                    <small class="d-block text-white-50 mb-1">Ingresos</small>
+                                    <span class="fw-bold text-success fs-5 hero-kpi-value">+ $ 1.000.050.000</span>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <div class="p-3 rounded-4 h-100" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.25);">
+                                    <small class="d-block text-white-50 mb-1">Egresos</small>
+                                    <span class="fw-bold text-danger fs-5 hero-kpi-value">- $ 922.569.500</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top" style="border-color: rgba(255,255,255,0.08) !important;">
+                            <small class="text-white-50"><i class="bi bi-shield-check text-warning me-1"></i> Auditoría y reportes Excel / PDF</small>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        {# CAROUSEL DE FUNCIONALIDADES #}
+        <section id="caracteristicas" class="container py-5">
+            <div class="text-center mb-4">
+                <span class="auth-label">Potencia y Control</span>
+                <h2 class="fw-bold text-white">Diseñada para cada movimiento financiero</h2>
+            </div>
+
+            <div id="financeCarousel" class="carousel slide feature-glass-card p-4 p-md-5" data-bs-ride="carousel">
+                <div class="carousel-indicators mb-2">
+                    <button type="button" data-bs-target="#financeCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                    <button type="button" data-bs-target="#financeCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+                    <button type="button" data-bs-target="#financeCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+                </div>
+
+                <div class="carousel-inner py-3">
+                    <div class="carousel-item active">
+                        <div class="row align-items-center justify-content-center text-center px-md-5">
+                            <div class="col-lg-8">
+                                <div class="gold-badge-icon d-inline-flex align-items-center justify-content-center mb-3">
+                                    <i class="bi bi-wifi-off fs-3"></i>
+                                </div>
+                                <h3 class="fw-bold text-gold-metallic mb-3">Instalable como aplicación (PWA)</h3>
+                                <p class="text-white-50 mb-0">
+                                    Instálala en tu dispositivo para acceder con un toque. Las páginas que visitaste quedan disponibles cuando no hay conexión.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="carousel-item">
+                        <div class="row align-items-center justify-content-center text-center px-md-5">
+                            <div class="col-lg-8">
+                                <div class="gold-badge-icon d-inline-flex align-items-center justify-content-center mb-3">
+                                    <i class="bi bi-file-earmark-spreadsheet fs-3"></i>
+                                </div>
+                                <h3 class="fw-bold text-gold-metallic mb-3">Reportes Ejecutivos en Excel y PDF</h3>
+                                <p class="text-white-50 mb-0">
+                                    Exporta tus balances mensuales, historiales de movimientos y resúmenes contables con un solo clic para presentar a tu contador.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="carousel-item">
+                        <div class="row align-items-center justify-content-center text-center px-md-5">
+                            <div class="col-lg-8">
+                                <div class="gold-badge-icon d-inline-flex align-items-center justify-content-center mb-3">
+                                    <i class="bi bi-building-check fs-3"></i>
+                                </div>
+                                <h3 class="fw-bold text-gold-metallic mb-3">Perfiles Personales y Empresariales</h3>
+                                <p class="text-white-50 mb-0">
+                                    Separa tus finanzas personales de la actividad comercial o razón social de tu empresa con trazabilidad y auditoría completa.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="carousel-control-prev" type="button" data-bs-target="#financeCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Anterior</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#financeCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Siguiente</span>
+                </button>
+            </div>
+        </section>
+
+        {# EXPLICACIÓN DE LA APP #}
+        <section id="como-funciona" class="container py-5 mb-4">
+            <div class="text-center mb-5">
+                <span class="auth-label">Arquitectura y Flujo</span>
+                <h2 class="fw-bold text-white">¿Qué es y cómo funciona FINANCE$?</h2>
+                <p class="text-white-50 mx-auto" style="max-width: 680px;">
+                    FINANCE$ es un ecosistema de control patrimonial diseñado para eliminar hojas de cálculo desordenadas y darte claridad financiera en tres pasos.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="feature-glass-card p-4 h-100">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span class="gold-badge-icon d-inline-flex align-items-center justify-content-center fw-bold" style="width: 44px; height: 44px;">1</span>
+                            <h5 class="fw-bold text-white mb-0">Configura tu Perfil</h5>
+                        </div>
+                        <p class="small text-white-50 mb-0">
+                            Crea tu bóveda en menos de un minuto indicando si gestionarás finanzas personales o corporativas.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="feature-glass-card p-4 h-100">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span class="gold-badge-icon d-inline-flex align-items-center justify-content-center fw-bold" style="width: 44px; height: 44px;">2</span>
+                            <h5 class="fw-bold text-white mb-0">Registra Movimientos</h5>
+                        </div>
+                        <p class="small text-white-50 mb-0">
+                            Carga ingresos, gastos fijos e inversiones categorizadas con trazabilidad y auditoría de cada operación.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="feature-glass-card p-4 h-100">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span class="gold-badge-icon d-inline-flex align-items-center justify-content-center fw-bold" style="width: 44px; height: 44px;">3</span>
+                            <h5 class="fw-bold text-white mb-0">Analiza y Exporta</h5>
+                        </div>
+                        <p class="small text-white-50 mb-0">
+                            Visualiza tu flujo neto en tiempo real y descarga reportes listos en formato Excel o PDF cuando lo necesites.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {# FOOTER #}
+        <footer class="py-4 mt-auto text-center border-top" style="border-color: rgba(255,255,255,0.08) !important; background: rgba(4,7,9,0.7);">
+            <div class="container">
+                <div class="row align-items-center gy-3">
+                    <div class="col-md-6 text-center text-md-start">
+                        <span class="fw-bold text-gold-metallic me-2">FINANCE$</span>
+                        <span class="small text-white-50">© {{ "now"|date("Y") }} Todos los derechos reservados.</span>
+                    </div>
+                    <div class="col-md-6 text-center text-md-end">
+                        <button
+                            type="button"
+                            class="small text-gold-metallic text-decoration-none bg-transparent border-0 me-3 p-0"
+                            data-bs-toggle="modal"
+                            data-bs-target="#contactModal"
+                        >
+                            <i class="bi bi-envelope-paper me-1"></i> Contacto
+                        </button>
+                        <a href="{{ path('app_login') }}" class="text-gold-metallic text-decoration-none me-3">Iniciar Sesión</a>
+                        <a href="{{ path('app_register_step1') }}" class="small text-warning text-decoration-none">Crear Cuenta</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        {# MODAL DE CONTACTO #}
+        <div class="modal fade" id="contactModal" tabindex="-1" aria-labelledby="contactModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div
+                    class="modal-content text-white border-0"
+                    style="background: rgba(14, 18, 17, 0.96); backdrop-filter: blur(35px); border: 1px solid rgba(212,175,55,0.28) !important; border-radius: 1.25rem;"
+                >
+                    <div class="modal-header border-bottom" style="border-color: rgba(255,255,255,0.1) !important;">
+                        <h5 class="modal-title fw-bold text-gold-metallic fs-6" id="contactModalLabel">
+                            <i class="bi bi-envelope-paper me-2"></i> Escribinos
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    {{ form_start(contactForm, {'action': path('app_landing'), 'method': 'POST'}) }}
+                        <div class="modal-body p-4">
+                            <p class="small text-white-50 mb-4">
+                                ¿Consultas, sugerencias o necesitás ayuda?
+                                <br> Nuestro equipo
+                                <span class="text-gold-metallic">FINANCE$</span> funciona 24hs
+                            </p>
+                            {{ form_errors(contactForm) }}
+                            <div class="row g-3">
+                                <div class="col-md-6">{{ form_row(contactForm.nombre) }}</div>
+                                <div class="col-md-6">{{ form_row(contactForm.email) }}</div>
+                                <div class="col-12">{{ form_row(contactForm.asunto) }}</div>
+                                <div class="col-12">{{ form_row(contactForm.mensaje) }}</div>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-top" style="border-color: rgba(255,255,255,0.1) !important;">
+                            <button type="button" class="btn btn-sm text-white-50" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-liquid-gold btn-sm px-4">
+                                <i class="bi bi-send me-1"></i> Enviar mensaje
+                            </button>
+                        </div>
+                    {{ form_end(contactForm) }}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script>
+        if (
+            window.matchMedia("(display-mode: standalone)").matches ||
+            window.navigator.standalone === true
+        ) {
+            window.location.replace("{{ path('app_login') }}");
+        }
+
+        let activeRainInterval = null;
+        let accumulatedParticles = [];
+
+        function toggleMoneyBox(id, event) {
+            event.stopPropagation();
+            const container = document.getElementById(id);
+            const isOpen = container.classList.toggle("open");
+            const btnText = container.querySelector(".btn-text");
+
+            if (isOpen) {
+                btnText.innerText = "Cerrar Caja";
+                startContinuousGoldRain();
+            } else {
+                closeMoneyBoxAndFade(container);
+            }
+
+            document.addEventListener("click", function closeOnClick(e) {
+                if (!container.contains(e.target)) {
+                    container.classList.remove("open");
+                    container.querySelector(".btn-text").innerText =
+                        "Ingresar al Sitio";
+                    stopGoldRain();
+                    document.removeEventListener("click", closeOnClick);
+                }
+            });
+        }
+
+        function closeMoneyBoxAndFade(container) {
+            container.querySelector(".btn-text").innerText = "Ingresar al Sitio";
+            stopGoldRain();
+
+            accumulatedParticles.forEach((p) => {
+                p.style.transition = "opacity 1.5s ease";
+                p.style.opacity = "0";
+            });
+            setTimeout(() => {
+                accumulatedParticles.forEach((p) => p.remove());
+                accumulatedParticles = [];
+            }, 1500);
+        }
+
+        function startContinuousGoldRain() {
+            if (activeRainInterval) clearInterval(activeRainInterval);
+
+            activeRainInterval = setInterval(() => {
+                const symbols = ["🪙", "💵", "💰", "💎", "💵", "🪙", "💶"];
+                const particle = document.createElement("div");
+                particle.className = "gold-rain-particle";
+                particle.innerText =
+                    symbols[Math.floor(Math.random() * symbols.length)];
+
+                const startX = Math.random() * window.innerWidth;
+                particle.style.left = startX + "px";
+                particle.style.top = "-50px";
+
+                const finalRotate = Math.random() * 360 - 180 + "deg";
+                particle.style.setProperty("--final-rotate", finalRotate);
+
+                document.body.appendChild(particle);
+                accumulatedParticles.push(particle);
+            }, 180); // Lluvia constante, elegante y acumulativa
+        }
+
+        function stopGoldRain() {
+            if (activeRainInterval) {
+                clearInterval(activeRainInterval);
+                activeRainInterval = null;
+            }
+        }
+
+        let deferredPrompt;
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+
+        document.querySelectorAll(".btnInstallPwaTrigger").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    await deferredPrompt.userChoice;
+                    deferredPrompt = null;
+                } else {
+                    alert(
+                        'Para descargar la App: abre las opciones de tu navegador y elige "Instalar aplicación" o "Agregar a pantalla de inicio".',
+                    );
+                }
+            });
+        });
+
+        {% if contactOpen %}
+            document.addEventListener("DOMContentLoaded", () => {
+                bootstrap.Modal.getOrCreateInstance(document.getElementById("contactModal")).show();
+            });
+        {% endif %}
+    </script>
+{% endblock %}

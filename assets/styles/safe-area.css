@@ -1,0 +1,43 @@
+/* Zonas seguras de iPhone en la PWA instalada (viewport-fit=cover).
+   Se importa al final de assets/app.js para ganar a las media queries de
+   dashboard.css, que fijan el padding de la barra superior en móvil.
+
+   En Safari normal env(safe-area-inset-*) vale 0 y el aspecto no cambia;
+   en la PWA standalone el valor superior es ~59 px en el iPhone 16 Pro Max. */
+
+@supports (padding: max(0px)) {
+    /* Escritorio y tablet: conserva px-4 / py-3 de Bootstrap. */
+    .app-topbar {
+        padding-top: calc(env(safe-area-inset-top) + 1rem) !important;
+        padding-right: max(1rem, env(safe-area-inset-right)) !important;
+        padding-bottom: 1rem !important;
+        padding-left: max(1rem, env(safe-area-inset-left)) !important;
+    }
+
+    .main-dashboard > .container-fluid {
+        padding-bottom: max(1.5rem, env(safe-area-inset-bottom)) !important;
+    }
+
+    .offcanvas-header,
+    .app-sidebar-user {
+        padding-top: calc(env(safe-area-inset-top) + 1rem);
+    }
+}
+
+@supports (padding: max(0px)) {
+    @media (max-width: 767.98px) {
+        .main-dashboard > .container-fluid {
+            padding-bottom: max(1rem, env(safe-area-inset-bottom)) !important;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        /* Móvil: conserva el padding compacto de dashboard.css y añade la zona segura. */
+        .app-topbar {
+            padding-top: calc(env(safe-area-inset-top) + 0.65rem) !important;
+            padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
+            padding-bottom: 0.65rem !important;
+            padding-left: max(0.75rem, env(safe-area-inset-left)) !important;
+        }
+    }
+}

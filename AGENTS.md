@@ -59,6 +59,24 @@ Three specifics worth spelling out, because they are easy to get wrong:
 - Use `symfony/lock` (`LockFactory`) for mutual exclusion. A hand-built flag or
   lock file looks fine in review and is usually wrong under concurrency.
 
+## Frontend (Twig + AssetMapper + Bootstrap 5)
+
+- This app uses **Symfony 8.1 / PHP 8.5**, server-rendered **Twig**, **AssetMapper**
+  (importmap, no Webpack Encore), **Bootstrap 5 + Bootstrap Icons** from CDN and
+  **Stimulus/Turbo** for interactivity. Do not introduce React, Vue or jQuery.
+- Base template: `templates/base.html.twig`. Authenticated pages extend
+  `templates/app/layout.html.twig`; keep shared chrome (sidebar, topbar, modals)
+  there instead of duplicating it per page.
+- Put reusable view fragments in `templates/app/_*.twig` (macros for repeated
+  markup), grouped page templates in `templates/app/<seccion>/` and CSS in
+  `assets/styles/*.css`, imported from `assets/app.js`.
+- Prefer Twig `path()`, `form_row()` and small Stimulus controllers; avoid
+  inline PHP-style logic and hand-written URLs. Every authenticated action must
+  stay behind `#[IsGranted('ROLE_USER')]` and scope queries to `app.user`.
+- **Rule of verification:** after touching any `.twig`, `.yaml` or service wiring,
+  run `php bin/console lint:twig templates/`, `lint:yaml config/ translations/`
+  and `lint:container` before reporting the work as done.
+
 ## Everyday workflow
 
 - Run the app with `symfony serve -d`, and commands with `symfony console ...`
@@ -104,3 +122,16 @@ things up in the project instead of relying on memory:
 - Read the installed source and docblocks under `vendor/`.
 - Docs: https://symfony.com/doc/current/ (switch to the version matching
   `composer.json` if it differs).
+
+<easyadmin-guidelines>
+This project uses EasyAdmin 5.10.2.
+
+Before creating or modifying admin dashboards, CRUD controllers, fields, actions,
+filters or their tests, read and follow the `easyadmin` skill at `.agents/skills/easyadmin/SKILL.md`.
+
+Prefer the makers (`make:admin:dashboard`, `make:admin:crud`) to generate the
+initial classes instead of writing them from scratch.
+
+Team conventions for EasyAdmin, if any, are in the `## EasyAdmin conventions`
+section of this file, outside this block.
+</easyadmin-guidelines>

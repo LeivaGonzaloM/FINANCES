@@ -1,0 +1,200 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .auth-center-wrapper {
+            min-height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            position: relative;
+            z-index: 2;
+        }
+        .apple-vision-glass {
+            width: 100%;
+            max-width: 480px;
+            background: rgba(14, 18, 17, 0.55);
+            backdrop-filter: blur(36px) saturate(180%);
+            -webkit-backdrop-filter: blur(36px) saturate(180%);
+            border-radius: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-top: 1px solid rgba(243, 229, 171, 0.35);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8);
+        }
+        .apple-vision-glass-wide {
+            max-width: 680px; /* Ancho optimizado para el paso 2 con dos columnas */
+        }
+        .apple-glass-input,
+        .form-select.apple-glass-input {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            color: #ffffff !important;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+        }
+        .apple-glass-input:focus,
+        .form-select.apple-glass-input:focus {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border-color: #d4af37 !important;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25) !important;
+            color: #ffffff !important;
+        }
+        /* Para estilizar las opciones dentro del select en modo oscuro */
+        .form-select.apple-glass-input option {
+            background-color: #0e1211;
+            color: #ffffff;
+        }
+        .btn-liquid-gold {
+            background: linear-gradient(135deg, #f7e8b5 0%, #d4af37 55%, #b8860b 100%);
+            color: #040709;
+            font-weight: 700;
+            border: none;
+            border-radius: 0.75rem;
+            padding: 0.85rem;
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.3);
+            transition: all 0.3s ease;
+        }
+        .btn-liquid-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(212, 175, 55, 0.45);
+            color: #000;
+        }
+        .text-gold-metallic {
+            background: linear-gradient(135deg, #fff3c4 0%, #d4af37 50%, #aa771c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-badge-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: linear-gradient(
+                145deg,
+                rgba(212, 175, 55, 0.18),
+                rgba(212, 175, 55, 0.04)
+            );
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            color: #f3e5ab;
+        }
+        .auth-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.11em;
+            color: rgba(235, 240, 238, 0.75) !important;
+            margin-bottom: 0.45rem;
+            display: block;
+        }
+        .apple-vision-glass ul {
+            margin: 0.35rem 0 0;
+            padding-left: 1.1rem;
+            color: #fca5a5;
+            font-size: 0.8rem;
+        }
+        .apple-vision-glass .form-text {
+            color: rgba(255, 255, 255, 0.62);
+            font-size: 0.78rem;
+            margin-top: 0.35rem;
+        }
+        .apple-glass-input::file-selector-button {
+            background: rgba(212, 175, 55, 0.18);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 0.5rem;
+            color: #f3e5ab;
+            margin-right: 0.75rem;
+            padding: 0.4rem 0.7rem;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="auth-center-wrapper">
+    
+        {# Tarjeta Glassmorphic ancha, centrada y responsiva para el paso 2 #}
+        <div class="apple-vision-glass apple-vision-glass-wide p-4 p-md-5">
+        
+            <div class="text-center mb-4">
+                <div class="mb-3 d-flex justify-content-center">
+                    <span class="d-inline-flex align-items-center justify-content-center gold-badge-icon">
+                        <i class="bi bi-person-badge fs-4"></i>
+                    </span>
+                </div>
+                <h3 class="fw-bold tracking-wide mb-1 text-gold-metallic">Perfil Personal / Empresarial</h3>
+                <p class="small mb-3" style="color: rgba(255, 255, 255, 0.6);">Paso 2 de 2: Información de identidad y dirección</p>
+                <div class="progress mb-2" style="height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px;">
+                    <div class="progress-bar" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100%; background: linear-gradient(90deg, #D4AF37, #F3E5AB);"></div>
+                </div>
+            </div>
+
+            {{ form_start(registrationForm) }}
+            <div role="alert" aria-live="polite">{{ form_errors(registrationForm) }}</div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form_label(registrationForm.nombre, 'Nombre', {'label_attr': {'class': 'auth-label'}}) }}
+                    {{ form_widget(registrationForm.nombre, {'attr': {'class': 'form-control apple-glass-input', 'placeholder': 'Tu nombre'}}) }}
+                    {{ form_errors(registrationForm.nombre) }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    {{ form_label(registrationForm.apellido, 'Apellido', {'label_attr': {'class': 'auth-label'}}) }}
+                    {{ form_widget(registrationForm.apellido, {'attr': {'class': 'form-control apple-glass-input', 'placeholder': 'Tu apellido'}}) }}
+                    {{ form_errors(registrationForm.apellido) }}
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form_label(registrationForm.dni, 'DNI', {'label_attr': {'class': 'auth-label'}}) }}
+                    {{ form_widget(registrationForm.dni, {'attr': {'class': 'form-control apple-glass-input', 'placeholder': 'Número de DNI'}}) }}
+                    {{ form_errors(registrationForm.dni) }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    {{ form_label(registrationForm.telefono, 'Teléfono', {'label_attr': {'class': 'auth-label'}}) }}
+                    {{ form_widget(registrationForm.telefono, {'attr': {'class': 'form-control apple-glass-input', 'placeholder': 'Opcional'}}) }}
+                    {{ form_errors(registrationForm.telefono) }}
+                </div>
+            </div>
+
+            <div class="mb-3">
+                {{ form_label(registrationForm.direccion, 'Dirección', {'label_attr': {'class': 'auth-label'}}) }}
+                {{ form_widget(registrationForm.direccion, {'attr': {'class': 'form-control apple-glass-input', 'placeholder': 'Calle, número, ciudad'}}) }}
+                {{ form_errors(registrationForm.direccion) }}
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form_label(registrationForm.tipoPerfil, 'Tipo de Perfil', {'label_attr': {'class': 'auth-label'}}) }}
+                    {{ form_widget(registrationForm.tipoPerfil, {'attr': {'class': 'form-select apple-glass-input'}}) }}
+                    {{ form_errors(registrationForm.tipoPerfil) }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    {{ form_label(registrationForm.razonSocial, 'Razón Social', {'label_attr': {'class': 'auth-label'}}) }}
+                    {{ form_widget(registrationForm.razonSocial, {'attr': {'class': 'form-control apple-glass-input', 'placeholder': 'Solo si es empresarial'}}) }}
+                    {{ form_errors(registrationForm.razonSocial) }}
+                </div>
+            </div>
+
+            <div class="mb-3">
+                {{ form_label(registrationForm.fotoPerfil, 'URL Foto de Perfil', {'label_attr': {'class': 'auth-label'}}) }}
+                {{ form_widget(registrationForm.fotoPerfil, {'attr': {'class': 'form-control apple-glass-input', 'placeholder': 'https://...'}}) }}
+                {{ form_errors(registrationForm.fotoPerfil) }}
+            </div>
+
+            <div class="mb-4">
+                {{ form_label(registrationForm.fotoPerfilArchivo, 'Subir foto desde el dispositivo', {'label_attr': {'class': 'auth-label'}}) }}
+                {{ form_widget(registrationForm.fotoPerfilArchivo, {'attr': {'class': 'form-control apple-glass-input'}}) }}
+                {{ form_help(registrationForm.fotoPerfilArchivo) }}
+                {{ form_errors(registrationForm.fotoPerfilArchivo) }}
+            </div>
+    
+            <div class="d-flex flex-column flex-sm-row gap-2">
+                <a href="{{ path('app_register') }}" class="btn btn-outline-light w-100 text-uppercase">Volver y editar credenciales</a>
+                <button type="submit" class="btn btn-liquid-gold w-100 text-uppercase">Finalizar Registro</button>
+            </div>
+            {{ form_end(registrationForm) }}
+
+        </div>
+    </div>
+{% endblock %}

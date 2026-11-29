@@ -1,0 +1,60 @@
+{% macro elementos_navegacion(atajos, ruta_actual) %}
+    <a href="{{ path('app_home') }}" data-sidebar-item class="nav-item-glass {{ ruta_actual == 'app_home' ? 'active' : '' }}">
+        <i class="bi bi-grid-1x2-fill text-warning"></i> Resumen General
+    </a>
+    <a href="{{ path('app_transactions') }}" data-sidebar-item class="nav-item-glass {{ ruta_actual starts with 'app_transaction' ? 'active' : '' }}">
+        <i class="bi bi-arrow-left-right text-success"></i> Movimientos
+    </a>
+    <a href="{{ path('app_accounts') }}" data-sidebar-item class="nav-item-glass {{ ruta_actual starts with 'app_account' ? 'active' : '' }}">
+        <i class="bi bi-wallet2 text-info"></i> Cuentas y Billeteras
+    </a>
+    <a href="{{ path('app_reports') }}" data-sidebar-item class="nav-item-glass {{ ruta_actual == 'app_reports' ? 'active' : '' }}">
+        <i class="bi bi-file-earmark-bar-graph text-warning"></i> Reportes
+    </a>
+
+    {% if is_granted('ROLE_ADMIN') %}
+        <a href="{{ path('admin') }}" data-sidebar-item class="nav-item-glass">
+            <i class="bi bi-shield-lock text-danger"></i> Panel de Administración
+        </a>
+    {% endif %}
+
+    <div class="nav-section-label">Filtros y recurrentes</div>
+    <a href="{{ path('app_shortcuts') }}" data-sidebar-item class="nav-item-glass {{ ruta_actual starts with 'app_shortcut' ? 'active' : '' }}">
+        <i class="bi bi-calendar-check-fill text-warning"></i> Suscripciones
+        <span class="ms-auto badge rounded-pill bg-warning bg-opacity-15 text-warning border border-warning border-opacity-25">
+            {{ atajos|length }}
+        </span>
+    </a>
+
+    <div class="shortcut-launchers">
+        {% for atajo in atajos %}
+            <button
+                type="button"
+                data-sidebar-item
+                class="shortcut-launch"
+                data-shortcut-launch
+                data-monto="{{ atajo.monto }}"
+                data-tipo="{{ atajo.tipo }}"
+                data-account="{{ atajo.account.id }}"
+                data-category="{{ atajo.category ? atajo.category.id : '' }}"
+                data-descripcion="{{ atajo.descripcion }}"
+                title="Registrar {{ atajo.nombre }}"
+            >
+                <i class="{{ atajo.icono }}"></i> {{ atajo.nombre }}
+            </button>
+        {% else %}
+            <p class="small text-white-50 mt-4 mb-0 sidebar-footnote" style="font-size: 0.75rem;">
+                Crea suscripciones para avisarte o registrar gastos fijos cada mes.
+            </p>
+        {% endfor %}
+    </div>
+
+    <div class="nav-section-label">Planificación</div>
+    <a href="{{ path('app_limits') }}" data-sidebar-item class="nav-item-glass {{ ruta_actual starts with 'app_limit' ? 'active' : '' }}">
+        <i class="bi bi-exclamation-triangle text-danger"></i> Presupuestos por categoría
+    </a>
+    <a href="{{ path('app_goals') }}" data-sidebar-item class="nav-item-glass {{ ruta_actual starts with 'app_goal' ? 'active' : '' }}">
+        <i class="bi bi-piggy-bank text-success"></i> Metas de ahorro
+    </a>
+
+{% endmacro %}

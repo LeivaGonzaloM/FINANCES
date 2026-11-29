@@ -1,0 +1,18 @@
+{# Iconos PWA compartidos por el front y el back office. La versión se añade
+   a mano para forzar el refresco del favicon en pestañas ya abiertas. #}
+{% set iconVersion = '20261119b' %}
+<link rel="manifest" href="{{ asset('manifest.json') }}">
+<meta name="theme-color" content="{{ color_tema|default('#040709') }}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FINANCE$">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="{{ asset('icons/apple-touch-icon.png') }}?v={{ iconVersion }}">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ asset('icons/apple-touch-icon.png') }}?v={{ iconVersion }}">
+<link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v={{ iconVersion }}">
+<link rel="icon" href="{{ asset('favicon.ico') }}?v={{ iconVersion }}">
+<link rel="icon" type="image/png" sizes="16x16" href="{{ asset('icons/icon-192.png') }}?v={{ iconVersion }}">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ asset('icons/icon-192.png') }}?v={{ iconVersion }}">
+<link rel="icon" type="image/png" sizes="192x192" href="{{ asset('icons/icon-192.png') }}?v={{ iconVersion }}">
+<link rel="icon" type="image/png" sizes="512x512" href="{{ asset('icons/icon-512.png') }}?v={{ iconVersion }}">
+<link rel="icon" type="image/svg+xml" href="{{ asset('icons/icon-1024.svg') }}?v={{ iconVersion }}">

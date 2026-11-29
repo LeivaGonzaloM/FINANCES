@@ -1,0 +1,162 @@
+{% set flujo = graficos.cashflow %}
+{% set dona = graficos.donut %}
+
+<section class="finance-charts mb-4" data-finance-charts aria-label="Gráficos financieros">
+    <div class="row g-4">
+        <div class="col-12 col-xl-8">
+            <div class="glass-card-panel p-4 h-100 finance-chart-card">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                    <div>
+                        <h6 class="section-title mb-1">Evolución financiera</h6>
+                        <span class="section-subtitle">Ingresos y gastos reales de los últimos 12 meses</span>
+                    </div>
+                    <span class="finance-chart-badge">
+                        <i class="bi bi-activity me-1" aria-hidden="true"></i> Tendencia
+                    </span>
+                </div>
+
+                <div class="row g-2 mb-3 finance-chart-kpis">
+                    <div class="col-6 col-lg-3">
+                        <div class="finance-kpi">
+                            <span>Ingresos 12 m</span>
+                            <strong class="text-success" data-chart-kpi="income">$ {{ flujo.totalIngresos|money }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="finance-kpi">
+                            <span>Gastos 12 m</span>
+                            <strong class="text-danger" data-chart-kpi="expense">$ {{ flujo.totalGastos|money }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="finance-kpi">
+                            <span>Promedio neto</span>
+                            <strong class="text-gold-metallic" data-chart-kpi="average">$ {{ flujo.promedioNeto|money }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="finance-kpi">
+                            <span>Tasa de ahorro</span>
+                            <strong class="{{ flujo.ratioAhorro >= 0 ? 'text-info' : 'text-danger' }}" data-chart-kpi="ratio">{{ flujo.ratioAhorro }}%</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="finance-chart-frame">
+                    <svg class="finance-line-chart" viewBox="0 0 720 240" role="img" aria-label="Gráfico de ingresos y gastos de los últimos 12 meses">
+                        <defs>
+                            <linearGradient id="chartIncomeFill" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#10b981" stop-opacity="0.34" />
+                                <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+                            </linearGradient>
+                            <linearGradient id="chartExpenseFill" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#fb7185" stop-opacity="0.26" />
+                                <stop offset="100%" stop-color="#fb7185" stop-opacity="0" />
+                            </linearGradient>
+                        </defs>
+
+                        <g class="finance-chart-grid" data-chart-grid>
+                            {% for grid in flujo.grid %}
+                                <line x1="56" y1="{{ grid.y }}" x2="704" y2="{{ grid.y }}"></line>
+                                <text x="46" y="{{ grid.y + 3 }}" text-anchor="end">{{ grid.label|ocultar_montos }}</text>
+                            {% endfor %}
+                        </g>
+
+                        <g class="finance-chart-labels" data-chart-x-labels>
+                            {% for point in flujo.points %}
+                                <text x="{{ point.x }}" y="234" text-anchor="middle">{{ point.label }}</text>
+                            {% endfor %}
+                        </g>
+
+                        <path class="finance-chart-area" data-chart-area="expense" d="{{ flujo.expenseArea }}" fill="url(#chartExpenseFill)"></path>
+                        <path class="finance-chart-area" data-chart-area="income" d="{{ flujo.incomeArea }}" fill="url(#chartIncomeFill)"></path>
+                        <path class="finance-chart-line finance-chart-line-expense" data-chart-line="expense" d="{{ flujo.expensePath }}"></path>
+                        <path class="finance-chart-line finance-chart-line-income" data-chart-line="income" d="{{ flujo.incomePath }}"></path>
+
+                        <g class="finance-chart-dots" data-chart-dots="expense">
+                            {% for point in flujo.points %}
+                                <circle cx="{{ point.x }}" cy="{{ point.yGasto }}" r="3">
+                                    <title>{{ point.label }} · gastos $ {{ point.gastos|money }}</title>
+                                </circle>
+                            {% endfor %}
+                        </g>
+                        <g class="finance-chart-dots finance-chart-dots-income" data-chart-dots="income">
+                            {% for point in flujo.points %}
+                                <circle cx="{{ point.x }}" cy="{{ point.yIngreso }}" r="3.5">
+                                    <title>{{ point.label }} · ingresos $ {{ point.ingresos|money }}</title>
+                                </circle>
+                            {% endfor %}
+                        </g>
+                    </svg>
+
+                    {% if not flujo.hasData %}
+                        <div class="finance-chart-empty">
+                            <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
+                            Cargá movimientos para ver la evolución de tus finanzas.
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex flex-wrap gap-3 finance-chart-legend">
+                    <span><i class="legend-dot legend-income"></i> Ingresos</span>
+                    <span><i class="legend-dot legend-expense"></i> Gastos</span>
+                    <span class="text-white-50 ms-lg-auto">
+                        <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                        Mejor mes: <span data-chart-best>{{ flujo.mejorMes }}</span> ·
+                        <span data-chart-positive>{{ flujo.mesesPositivos }}</span>/12 meses positivos
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-4">
+            <div class="glass-card-panel p-4 h-100 finance-chart-card">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                    <div>
+                        <h6 class="section-title mb-1">Composición del gasto</h6>
+                        <span class="section-subtitle">Distribución acumulada por categoría</span>
+                    </div>
+                    <a href="{{ path('app_reports') }}" class="btn btn-sm btn-outline-light border-secondary text-white-50 flex-shrink-0" title="Ver reportes">
+                        <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+
+                <div class="finance-donut-layout">
+                    <div class="finance-donut-wrap">
+                        <svg viewBox="0 0 120 120" class="finance-donut" role="img" aria-label="Distribución de gastos por categoría">
+                            <circle cx="60" cy="60" r="42" class="finance-donut-track"></circle>
+                            <g data-donut-segments>
+                                {% for segment in dona.segments %}
+                                    <circle
+                                        cx="60" cy="60" r="42"
+                                        class="finance-donut-segment"
+                                        stroke="{{ segment.color }}"
+                                        stroke-dasharray="{{ segment.dash }}"
+                                        stroke-dashoffset="{{ segment.offset }}"
+                                        transform="rotate(-90 60 60)"
+                                    >
+                                        <title>{{ segment.label }}: {{ segment.porcentaje }}% · $ {{ segment.total|money }}</title>
+                                    </circle>
+                                {% endfor %}
+                            </g>
+                            <text x="60" y="56" text-anchor="middle" class="finance-donut-total" data-donut-total>{{ dona.totalLabel|ocultar_montos }}</text>
+                            <text x="60" y="70" text-anchor="middle" class="finance-donut-caption">total</text>
+                        </svg>
+                    </div>
+
+                    <div class="finance-donut-legend" data-donut-legend>
+                        {% for segment in dona.segments %}
+                            <div class="finance-donut-legend-row">
+                                <i class="legend-dot" style="--legend-color: {{ segment.color }}"></i>
+                                <span class="text-truncate">{{ segment.label }}</span>
+                                <strong class="ms-auto">{{ segment.porcentaje }}%</strong>
+                            </div>
+                        {% else %}
+                            <span class="text-white-50" style="font-size: 0.8rem;">Sin gastos con categoría todavía.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

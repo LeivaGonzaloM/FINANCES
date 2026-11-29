@@ -1,0 +1,119 @@
+{% extends 'app/layout.html.twig' %}
+
+{% block app_title %}Centro de notificaciones{% endblock %}
+{% block app_heading %}<i class="bi bi-bell-fill notification-heading-icon text-gold-metallic me-2" aria-hidden="true"></i>Centro de notificaciones{% endblock %}
+{% block app_subtitle %}Avisos de contacto, límites, ahorro y suscripciones de tu cuenta{% endblock %}
+
+{% block app_content %}
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4 col-xl-2">
+            <a href="{{ path('app_notifications') }}" class="module-stat {{ filtro == 'todas' ? 'is-active' : '' }}">
+                <span class="stat-label"><i class="bi bi-collection me-1" aria-hidden="true"></i> Todas</span>
+                <span class="stat-value">{{ counts.todas }}</span>
+            </a>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <a href="{{ path('app_notifications', {filtro: 'sin_leer'}) }}" class="module-stat {{ filtro == 'sin_leer' ? 'is-active' : '' }}">
+                <span class="stat-label"><i class="bi bi-envelope me-1" aria-hidden="true"></i> Sin leer</span>
+                <span class="stat-value text-warning">{{ counts.sin_leer }}</span>
+            </a>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <a href="{{ path('app_notifications', {filtro: 'contacto'}) }}" class="module-stat {{ filtro == 'contacto' ? 'is-active' : '' }}">
+                <span class="stat-label"><i class="bi bi-envelope-paper me-1" aria-hidden="true"></i> Contacto</span>
+                <span class="stat-value text-info">{{ counts.contacto }}</span>
+            </a>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <a href="{{ path('app_notifications', {filtro: 'limite'}) }}" class="module-stat {{ filtro == 'limite' ? 'is-active' : '' }}">
+                <span class="stat-label"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i> Límites</span>
+                <span class="stat-value text-danger">{{ counts.limite }}</span>
+            </a>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <a href="{{ path('app_notifications', {filtro: 'ahorro'}) }}" class="module-stat {{ filtro == 'ahorro' ? 'is-active' : '' }}">
+                <span class="stat-label"><i class="bi bi-piggy-bank me-1" aria-hidden="true"></i> Ahorro</span>
+                <span class="stat-value text-success">{{ counts.ahorro }}</span>
+            </a>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <a href="{{ path('app_notifications', {filtro: 'recordatorio'}) }}" class="module-stat {{ filtro == 'recordatorio' ? 'is-active' : '' }}">
+                <span class="stat-label"><i class="bi bi-calendar-check me-1" aria-hidden="true"></i> Suscripciones</span>
+                <span class="stat-value text-warning">{{ counts.recordatorio }}</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h5 class="section-title mb-1">Tus avisos</h5>
+            <span class="section-subtitle">
+                {{ notifications|length }} de {{ total }} visibles · {{ unread }} sin leer
+            </span>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <a href="{{ path('app_home') }}" class="btn btn-sm btn-outline-light border-secondary text-white-50">
+                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Volver al resumen
+            </a>
+            {% if unread > 0 %}
+                <form method="post" action="{{ path('app_notifications_read_all') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('notifications-read-all') }}">
+                    <button type="submit" class="btn btn-sm btn-outline-light border-secondary text-white-50">
+                        <i class="bi bi-check2-all me-1" aria-hidden="true"></i> Marcar todo como leído
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if notifications is empty %}
+        <div class="glass-card-panel p-5 text-center">
+            <i class="bi bi-bell-slash fs-1 text-white-50" aria-hidden="true"></i>
+            {% if filtro == 'todas' %}
+                <p class="text-white-50 mt-3 mb-2">No tenés notificaciones por ahora.</p>
+                <small class="text-white-50" style="font-size: 0.8rem;">
+                    Te avisaremos por tus límites, objetivos, suscripciones próximas a vencer y mensajes de contacto.
+                </small>
+            {% else %}
+                <p class="text-white-50 mt-3 mb-2">No hay avisos en este filtro.</p>
+                <a href="{{ path('app_notifications') }}" class="btn btn-sm btn-outline-light border-secondary text-white-50 mt-2">
+                    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Ver todas las notificaciones
+                </a>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="glass-card-panel overflow-hidden">
+            {% for notification in notifications %}
+                <div class="d-flex gap-3 p-3 p-md-4 border-bottom {{ notification.leido ? '' : 'notification-unread' }}"
+                     style="border-color: rgba(255,255,255,0.07) !important;">
+                    <span class="icon-tile flex-shrink-0 {{ notification.tipo }}">
+                        <i class="{{ notification.tipoIcon }}" aria-hidden="true"></i>
+                    </span>
+                    <div class="flex-grow-1 min-width-0">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <h6 class="section-title mb-0">{{ notification.titulo }}</h6>
+                            <span class="badge rounded-pill bg-dark border border-secondary text-white-50" style="font-size: 0.62rem;">
+                                {{ notification.tipoLabel }}
+                            </span>
+                            {% if not notification.leido %}
+                                <span class="badge rounded-pill bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25" style="font-size: 0.62rem;">Nueva</span>
+                            {% endif %}
+                        </div>
+                        <div class="text-white-50 mb-2" style="font-size: 0.82rem; white-space: pre-wrap;">{{ notification.mensaje|ocultar_montos }}</div>
+                        <small class="text-white-50" style="font-size: 0.72rem;">
+                            <i class="bi bi-clock me-1" aria-hidden="true"></i> {{ notification.createdAt|date('d/m/Y H:i') }}
+                        </small>
+                    </div>
+                    {% if not notification.leido %}
+                        <form method="post" action="{{ path('app_notification_read', {id: notification.id}) }}" class="align-self-start">
+                            <input type="hidden" name="_token" value="{{ csrf_token('notification-read-' ~ notification.id) }}">
+                            <button type="submit" class="btn btn-sm btn-outline-light border-secondary text-white-50" title="Marcar como leída">
+                                <i class="bi bi-check2" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

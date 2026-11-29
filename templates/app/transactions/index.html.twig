@@ -1,0 +1,149 @@
+{% extends 'app/layout.html.twig' %}
+
+{% block app_title %}Movimientos{% endblock %}
+{% block app_heading %}Movimientos{% endblock %}
+{% block app_subtitle %}Buscá, filtrá, editá y eliminá tus transacciones{% endblock %}
+
+{% block app_content %}
+    <div class="glass-card-panel p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h6 class="section-title mb-1">Filtros y búsqueda</h6>
+                <span class="section-subtitle">{{ transactions|length }} resultado{{ transactions|length == 1 ? '' : 's' }}</span>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-liquid-gold btn-sm" data-bs-toggle="modal" data-bs-target="#transactionModal">
+                    <i class="bi bi-plus-lg"></i> Nuevo movimiento
+                </button>
+                <a href="{{ path('app_reports') }}" class="btn btn-sm btn-outline-light border-secondary text-white-50">
+                    <i class="bi bi-download"></i> Exportar
+                </a>
+            </div>
+        </div>
+
+        <form method="get" action="{{ path('app_transactions') }}" class="row g-3 align-items-end">
+            <div class="col-12 col-md-4">
+                <label class="form-label" for="filterQ">Buscar</label>
+                <input type="search" id="filterQ" name="q" value="{{ filter.q }}" class="form-control"
+                       placeholder="Descripción, cuenta o categoría">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" for="filterTipo">Tipo</label>
+                <select id="filterTipo" name="tipo" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="ingreso" {{ filter.tipo == 'ingreso' ? 'selected' : '' }}>Ingreso</option>
+                    <option value="gasto" {{ filter.tipo == 'gasto' ? 'selected' : '' }}>Gasto</option>
+                    <option value="transferencia" {{ filter.tipo == 'transferencia' ? 'selected' : '' }}>Transferencia</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" for="filterAccount">Cuenta</label>
+                <select id="filterAccount" name="account" class="form-select">
+                    <option value="">Todas</option>
+                    {% for account in accounts %}
+                        <option value="{{ account.id }}" {{ filter.account == account.id ? 'selected' : '' }}>{{ account.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" for="filterCategory">Categoría</label>
+                <select id="filterCategory" name="category" class="form-select">
+                    <option value="">Todas</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}" {{ filter.category == category.id ? 'selected' : '' }}>{{ category.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" for="filterDesde">Desde</label>
+                <input type="date" id="filterDesde" name="desde" value="{{ filter.desde }}" class="form-control">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" for="filterHasta">Hasta</label>
+                <input type="date" id="filterHasta" name="hasta" value="{{ filter.hasta }}" class="form-control">
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-liquid-gold btn-sm px-4">
+                    <i class="bi bi-funnel"></i> Aplicar filtros
+                </button>
+                {% if filter.hasAny %}
+                    <a href="{{ path('app_transactions') }}" class="btn btn-sm btn-outline-light border-secondary text-white-50">Limpiar</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <div class="glass-card-panel p-4">
+        {% if transactions is empty %}
+            <div class="text-center py-5">
+                <i class="bi bi-journal-x fs-1 text-white-50"></i>
+                <p class="text-white-50 mt-3 mb-3">
+                    {{ filter.hasAny ? 'No hay movimientos que coincidan con los filtros.' : 'Todavía no registraste movimientos.' }}
+                </p>
+                {% if accounts is empty %}
+                    <a href="{{ path('app_account_new') }}" class="btn btn-liquid-gold btn-sm">Crear una cuenta primero</a>
+                {% else %}
+                    <button type="button" class="btn btn-liquid-gold btn-sm" data-bs-toggle="modal" data-bs-target="#transactionModal">
+                        Registrar un movimiento
+                    </button>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table table-glass align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Descripción</th>
+                            <th>Cuenta</th>
+                            <th>Categoría</th>
+                            <th class="text-end">Monto</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaction in transactions %}
+                            <tr>
+                                <td class="text-white-50 text-nowrap" data-label="Fecha">{{ transaction.fecha|date('d/m/Y H:i') }}</td>
+                                <td data-label="Tipo">
+                                    <span class="badge rounded-pill bg-opacity-10 border
+                                        {{ transaction.tipo == 'ingreso' ? 'bg-success text-success border-success' : (transaction.tipo == 'gasto' ? 'bg-danger text-danger border-danger' : 'bg-info text-info border-info') }}">
+                                        {{ transaction.tipo|capitalize }}
+                                    </span>
+                                </td>
+                                <td data-label="Descripción">
+                                    <div class="fw-semibold">{{ transaction.descripcion ?: 'Sin descripción' }}</div>
+                                    <small class="text-white-50">{{ transaction.uuidOffline|slice(0, 8) }}…</small>
+                                </td>
+                                <td class="text-white-50" data-label="Cuenta">{{ transaction.account.nombre }}</td>
+                                <td class="text-white-50" data-label="Categoría">{{ transaction.category ? transaction.category.nombre : '—' }}</td>
+                                <td class="text-end fw-bold {{ transaction.tipo == 'ingreso' ? 'text-success' : (transaction.tipo == 'gasto' ? 'text-danger' : 'text-info') }}" data-label="Monto">
+                                    {{ transaction.tipo == 'gasto' ? '-' : (transaction.tipo == 'ingreso' ? '+' : '') }}
+                                    $ {{ transaction.monto|money }}
+                                </td>
+                                <td data-label="Acciones">
+                                    <div class="d-flex justify-content-end gap-1">
+                                        <a href="{{ path('app_transaction_edit', {id: transaction.id}) }}"
+                                           class="btn btn-sm btn-outline-light border-secondary text-white-50"
+                                           aria-label="Editar movimiento {{ transaction.descripcion ?: transaction.id }}" title="Editar">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        </a>
+                                        <form method="post" action="{{ path('app_transaction_delete', {id: transaction.id}) }}"
+                                              onsubmit="return confirm('¿Eliminar este movimiento?');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete-transaction-' ~ transaction.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    aria-label="Eliminar movimiento {{ transaction.descripcion ?: transaction.id }}" title="Eliminar">
+                                                <i class="bi bi-trash" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

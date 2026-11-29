@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ status_code }} · FINANCE${% endblock %}
+
+{% block body %}
+    <main class="container d-flex align-items-center justify-content-center min-vh-100 py-5">
+        <div class="error-panel text-center w-100" style="max-width: 34rem;">
+            <div class="error-code display-1 fw-black lh-1">{{ status_code }}</div>
+            <h1 class="h3 mt-3 mb-2">{{ status_text|default('No se pudo completar la solicitud') }}</h1>
+            <p class="text-secondary mb-4">
+                {% if status_code == 404 %}
+                    La página que buscás no existe o fue movida.
+                {% elseif status_code >= 500 %}
+                    Ocurrió un error inesperado. Ya registramos el incidente.
+                {% else %}
+                    No pudimos procesar tu solicitud. Intentá de nuevo en unos instantes.
+                {% endif %}
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <a href="{{ path('app_landing') }}" class="btn btn-success rounded-pill px-4">
+                    <i class="bi bi-house-door me-1" aria-hidden="true"></i> Ir al inicio
+                </a>
+                {% if app.user %}
+                    <a href="{{ path('app_home') }}" class="btn btn-outline-light rounded-pill px-4">
+                        <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i> Ir al panel
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+{% endblock %}
